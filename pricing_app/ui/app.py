@@ -2,12 +2,30 @@
 
 from __future__ import annotations
 
+import sys
+from importlib import import_module
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
-from pricing_app.data.tabelas_funding import curva_funding
-from pricing_app.data.tabelas_risco import tabela_rating_pd, tabela_segmento_lgd
-from pricing_app.orchestrator import executar_pricing
+# Garante imports do pacote mesmo quando o Streamlit for iniciado fora da raiz do repositório.
+CURRENT_FILE = Path(__file__).resolve()
+PROJECT_ROOT = CURRENT_FILE.parents[2]
+PACKAGE_PARENT = CURRENT_FILE.parents[1]
+for path_candidate in (PROJECT_ROOT, PACKAGE_PARENT):
+    path_str = str(path_candidate)
+    if path_str not in sys.path:
+        sys.path.insert(0, path_str)
+
+funding_module = import_module("pricing_app.data.tabelas_funding")
+risco_module = import_module("pricing_app.data.tabelas_risco")
+orchestrator_module = import_module("pricing_app.orchestrator")
+
+curva_funding = funding_module.curva_funding
+tabela_rating_pd = risco_module.tabela_rating_pd
+tabela_segmento_lgd = risco_module.tabela_segmento_lgd
+executar_pricing = orchestrator_module.executar_pricing
 
 st.set_page_config(page_title="Pricing Engine", layout="wide")
 st.title("Motor de Pricing Corporativo")

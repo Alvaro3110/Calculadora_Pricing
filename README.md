@@ -35,6 +35,8 @@ pip install -r requirements.txt
 streamlit run pricing_app/ui/app.py
 ```
 
+> Se executar o Streamlit fora da raiz do repositório, o `ui/app.py` já ajusta `sys.path` automaticamente para localizar o pacote `pricing_app`.
+
 ## Observação importante
 
 As tabelas de risco/funding presentes em `pricing_app/data` foram criadas como baseline técnico para o motor funcionar de ponta a ponta.
