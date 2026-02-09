@@ -274,6 +274,24 @@ def _simular_linhas(entrada: EntradaPricing) -> dict[str, dict[str, float]]:
             chave_ano = f"Ano {ano}"
             periodos[chave_ano][linha] = valores[chave_ano]
 
+    # Aliases esperados pela UI existente (sem lógica na UI).
+    for periodo in periodos:
+        row = periodos[periodo]
+        row["RWA Operação (BRL)"] = row.get("RWA Operação", 0.0)
+        row["RoRWA Operação"] = row.get("ROAE", 0.0)
+        row["Gastos"] = row.get("Operacional", 0.0)
+        row["BAL"] = row.get("MOL", 0.0) - row.get("Operacional", 0.0)
+        row["Rem. Capital"] = row.get("Capital Médio", 0.0) * PARAMETROS_GLOBAIS.custo_capital
+        row["BDI"] = row.get("MC Total Operação", 0.0)
+        row["MOB Crédito"] = row.get("Crédito", 0.0) - row.get("Risk Free", 0.0)
+        row["Gastos Próprios"] = row.get("Operacional", 0.0)
+        row["Custo de Capital"] = row.get("Rem. Capital", 0.0)
+        row["MC Crédito"] = row.get("MC Total Operação", 0.0)
+        row["Serviços"] = row.get("Serviços", 0.0)
+        row["MOB Serviços"] = row.get("MOB Serviços", 0.0)
+        row["MC Serviços"] = row.get("MC Serviços", 0.0)
+        row["Total"] = row.get("MC Total Operação", 0.0)
+
     return periodos
 
 

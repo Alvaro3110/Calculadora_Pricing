@@ -6,6 +6,8 @@ import sys
 from importlib import import_module
 from pathlib import Path
 from typing import Any
+import csv
+import io
 
 import streamlit as st
 
@@ -75,7 +77,15 @@ def inject_css() -> None:
             .highlight-positive {color: #0f6a2f; font-weight: 700;}
             .table-head {font-size: 0.78rem; color: #444; font-weight: 700; text-align: right; border-bottom: 2px solid #bcbcbc; padding-bottom: 0.2rem;}
             .head-label {text-align: left;}
-            .meta-box {border: 1px solid #ddd; background: #fafafa; padding: 0.4rem 0.55rem; font-size: 0.82rem;}
+             .meta-box {border: 1px solid #ddd; background: #fafafa; padding: 0.4rem 0.55rem; font-size: 0.82rem;}
+            .fluxo-container { padding: 12px; border-radius: 8px; background:#fafafa; border:1px solid #e3e3e3; margin-bottom: 10px;}
+            .fluxo-header { font-weight:700; font-size:18px; color:#1b263b; margin-bottom:8px; }
+            .fluxo-table { width:100%; border-collapse:collapse; font-family:Inter, Arial; }
+            .fluxo-table th { background:#e9eef6; padding:8px; text-align:center; }
+            .fluxo-table td { padding:6px 8px; text-align:right; border-bottom:1px solid #f0f0f0;}
+            .fluxo-label { text-align:left; font-weight:600; }
+            .fluxo-highlight-negative { color:#c0392b; }
+            .fluxo-highlight-positive { color:#16a085; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -134,6 +144,53 @@ def montar_results_contrato(base: dict[str, Any]) -> dict[str, dict[str, Any]]:
         "MC Total Operação": base.get("margem_liquida"),
     }
     return {periodo: dict(total) for periodo in PERIODOS}
+
+
+
+
+def _to_csv_fluxo(fluxo: list[dict[str, Any]]) -> bytes:
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=["periodo", "saldo_inicial", "amortizacao", "juros", "prestacao", "saldo_final"])
+    writer.writeheader()
+    for row in fluxo:
+        writer.writerow(row)
+    return buffer.getvalue().encode("utf-8")
+
+
+def render_fluxo_topo(results: dict[str, dict[str, Any]]) -> None:
+    fluxo = results.get("Fluxo", [])
+    sistema = results.get("Meta", {}).get("sistema_detectado", "-")
+    st.markdown('<div class="fluxo-container"><div class="fluxo-header">Fluxo — Amortização e Prestação</div></div>', unsafe_allow_html=True)
+    st.caption(f"Sistema detectado: {sistema}")
+
+    if not fluxo:
+        st.info("Fluxo não disponível para os inputs atuais.")
+        return
+
+    cols = st.columns([1, 1.5, 1.5, 1.2, 1.5, 1.5])
+    headers = ["Período", "Saldo Inicial", "Amortização", "Juros", "Prestação", "Saldo Final"]
+    for c, h in zip(cols, headers):
+        c.markdown(f'<div class="table-head">{h}</div>', unsafe_allow_html=True)
+
+    for row in fluxo:
+        c = st.columns([1, 1.5, 1.5, 1.2, 1.5, 1.5])
+        c[0].markdown(f'<div class="table-row fluxo-label">{int(row.get("periodo", 0))}</div>', unsafe_allow_html=True)
+        for idx, key in enumerate(["saldo_inicial", "amortizacao", "juros", "prestacao", "saldo_final"], start=1):
+            v = float(row.get(key, 0.0))
+            css = "table-row table-value"
+            if v < 0:
+                css += " fluxo-highlight-negative"
+            elif key in {"amortizacao", "saldo_final"} and v > 0:
+                css += " fluxo-highlight-positive"
+            c[idx].markdown(f'<div class="{css}">{fmt_valor(v, "")}</div>', unsafe_allow_html=True)
+
+    st.download_button(
+        "Exportar Fluxo CSV",
+        data=_to_csv_fluxo(fluxo),
+        file_name="fluxo_amortizacao.csv",
+        mime="text/csv",
+        use_container_width=False,
+    )
 
 
 def render_header_results() -> None:
@@ -202,7 +259,7 @@ def tela_input() -> None:
         )
         st.session_state["empresa"] = empresa
         st.session_state["valor_operacao"] = float(ead)
-        st.session_state["results"] = montar_results_contrato(resultado.to_dict())
+        st.session_state["results"] = resultado.results
         st.session_state["view"] = "results"
         st.rerun()
 
@@ -210,6 +267,7 @@ def tela_input() -> None:
 def tela_resultados() -> None:
     render_header_results()
     results = st.session_state.get("results", {})
+    render_fluxo_topo(results)
     render_tabela_results(results)
 
 
