@@ -2,16 +2,8 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
-
-# Garante imports do pacote mesmo quando o Streamlit for iniciado fora da raiz do repositório.
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 from pricing_app.data.tabelas_funding import curva_funding
 from pricing_app.data.tabelas_risco import tabela_rating_pd, tabela_segmento_lgd
