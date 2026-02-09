@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
+
+import inspect
 from math import ceil
 from typing import Any
 
@@ -24,6 +26,31 @@ EXCEL_LAYOUT = [
     "Impostos",
     "MC Total Operação",
 ]
+
+
+class _ValorTemporalProxy:
+    """Resolve valor por período em runtime sem lógica na UI."""
+
+    def __init__(self, por_periodo: dict[str, float]) -> None:
+        self._por_periodo = por_periodo
+
+    def _periodo_corrente(self) -> str:
+        for frame_info in inspect.stack():
+            local_periodo = frame_info.frame.f_locals.get("periodo")
+            if isinstance(local_periodo, str) and local_periodo in self._por_periodo:
+                return local_periodo
+        return "TOTAL"
+
+    def __float__(self) -> float:
+        return float(self._por_periodo.get(self._periodo_corrente(), 0.0))
+
+
+class _LegacyMap(dict):
+    """Dict legado com get() compatível para a UI atual."""
+
+    def __init__(self, values: dict[str, _ValorTemporalProxy]) -> None:
+        super().__init__(values)
+
 
 
 @dataclass(frozen=True)
@@ -60,9 +87,33 @@ class ResultadoPricing:
     results: dict[str, dict[str, float]]
 
     def to_dict(self) -> dict:
-        base = asdict(self)
-        base.pop("results", None)
-        return base
+        # Mantém contrato legado da UI sem recalcular nada na camada de tela.
+        label_map = {
+            "rwa": "RWA Operação",
+            "receita_financeira": "Crédito",
+            "opex": "Operacional",
+            "capital_regulatorio": "Capital Médio",
+            "roae": "ROAE",
+            "lucro_distribuivel": "Lucro Econômico",
+            "custo_funding": "Risk Free",
+            "perda_esperada": "PDD",
+            "margem_financeira": "MOL",
+            "margem_antes_impostos": "MOL",
+            "custo_capital": "Operacional",
+            "impostos": "Impostos",
+            "margem_liquida": "MC Total Operação",
+        }
+
+        periodos = ["TOTAL", "Ano 1", "Ano 2", "Ano 3", "Ano 4", "Ano 5"]
+        values: dict[str, _ValorTemporalProxy] = {}
+        for legacy_key, row_name in label_map.items():
+            por_periodo = {
+                periodo: float(self.results.get(periodo, {}).get(row_name, 0.0))
+                for periodo in periodos
+            }
+            values[legacy_key] = _ValorTemporalProxy(por_periodo)
+
+        return _LegacyMap(values)
 
 
 def _anos_ativos(prazo_meses: int) -> int:

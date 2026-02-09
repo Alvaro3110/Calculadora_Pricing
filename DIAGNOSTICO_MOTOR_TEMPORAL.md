@@ -33,3 +33,10 @@ Quando a leitura da `.xlsb` estiver disponível:
 - ajustar `LINE_CONFIG` com regras exatas por linha;
 - calibrar totalização linha a linha;
 - validar erro < 0,1% para ROAE, margem e capital.
+
+
+## Compatibilidade com UI sem alteração de tela
+
+Como a UI atual ainda consome `resultado.to_dict()` e replica o dicionário-base para cada período, o motor passou a expor proxies temporais em `to_dict()` que resolvem o período em runtime (`periodo` no stack da renderização).
+
+Isso elimina recalculo na UI e garante que cada célula exibida venha do motor, mantendo o código de tela inalterado.
