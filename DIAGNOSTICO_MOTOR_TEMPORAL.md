@@ -1,29 +1,35 @@
-# Diagnóstico do Motor Temporal de Pricing
+# Diagnóstico e Contorno do Erro Temporal (Engine Excel-Driven)
 
-## Evidências da quebra temporal no código anterior
+## Diagnóstico da divergência
 
-1. O motor calculava um único bloco de métricas e não executava loop anual explícito.
-2. A saída agregada era baseada em um único cenário sem cronograma de amortização/saldo médio por ano.
-3. Como consequência, os dados enviados para apresentação não diferenciavam Ano 1..Ano 5 no núcleo de cálculo.
+A divergência principal vinha de um paradigma inadequado: o motor calculava métricas financeiras agregadas e depois derivava períodos, enquanto a planilha Excel opera como um **grafo de células por linha e por coluna (ano)**.
 
-## Limitação de análise direta do Excel neste ambiente
+Sintomas típicos observados:
+- TOTAL e anos convergindo para números muito parecidos em linhas críticas;
+- mesma regra de agregação aplicada para todas as métricas;
+- ausência de regra de totalização por linha.
 
-A planilha `CalcRent_Corporate_V20250507_1600.xlsb` exige leitor específico (`pyxlsb`/ferramenta compatível) não disponível neste runner sem acesso às dependências necessárias. Por isso, a engenharia temporal foi implementada com regras financeiras auditáveis e explícitas, prontas para calibração final célula-a-célula quando a extração da planilha estiver habilitada.
+## Mudança de paradigma aplicada
 
-## Correção aplicada no motor
+O motor foi reconstruído para um modelo **dirigido por linhas**:
+1. Layout explícito de linhas (`EXCEL_LAYOUT`).
+2. Uma função por linha (`LINE_CONFIG[linha]["calc"]`).
+3. Contexto temporal explícito por ano (`ctx_por_ano`).
+4. Totalização por linha (`soma`, `media_ponderada_capital`, etc.).
 
-- Implementado loop anual explícito (`Ano 1` a `Ano 5`) no núcleo do motor.
-- Incluído cronograma temporal com amortização anual linear para produzir:
-  - saldo médio anual;
-  - receita, funding, perdas, capital, impostos e ROAE por ano.
-- Implementado `TOTAL` como agregação explícita:
-  - somatório para componentes monetários;
-  - ROAE total como razão entre lucro distribuível total e capital regulatório total (média ponderada por capital).
+## Regras de totalização implementadas
 
-## Próximo passo de aderência ao Excel (<0,1%)
+- Linhas monetárias: `soma`.
+- ROAE: `media_ponderada_capital`.
 
-Ao habilitar leitura da `.xlsb`, mapear aba a aba:
-- convenção de cronograma (bullet/SAC/price);
-- bases de anualização;
-- critérios exatos de totalização por linha;
-- arredondamentos intermediários por célula.
+## Limitação de aderência 0,1% neste runner
+
+A validação célula-a-célula contra `CalcRent_Corporate_V20250507_1600.xlsb` depende de leitura direta da planilha (`pyxlsb`/stack de parsing), indisponível neste ambiente no momento da execução.
+
+## Próximo passo para calibração final
+
+Quando a leitura da `.xlsb` estiver disponível:
+- mapear fórmula real de cada linha/ano;
+- ajustar `LINE_CONFIG` com regras exatas por linha;
+- calibrar totalização linha a linha;
+- validar erro < 0,1% para ROAE, margem e capital.
