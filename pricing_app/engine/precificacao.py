@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-
 import inspect
 from math import ceil
 from typing import Any
@@ -16,6 +15,7 @@ EXCEL_LAYOUT = [
     "Crédito",
     "Operacional",
     "Capital Médio",
+    "COE",
     "ROAE",
     "Lucro Econômico",
     "Accrual",
@@ -48,10 +48,6 @@ class _ValorTemporalProxy:
 class _LegacyMap(dict):
     """Dict legado com get() compatível para a UI atual."""
 
-    def __init__(self, values: dict[str, _ValorTemporalProxy]) -> None:
-        super().__init__(values)
-
-
 
 @dataclass(frozen=True)
 class EntradaPricing:
@@ -79,6 +75,7 @@ class ResultadoPricing:
     margem_liquida: float
     lucro_distribuivel: float
     roae: float
+    coe: float
     spread_minimo: float
     preco_final_sugerido: float
     flag_viabilidade: bool
@@ -87,7 +84,6 @@ class ResultadoPricing:
     results: dict[str, dict[str, float]]
 
     def to_dict(self) -> dict:
-        # Mantém contrato legado da UI sem recalcular nada na camada de tela.
         label_map = {
             "rwa": "RWA Operação",
             "receita_financeira": "Crédito",
@@ -98,21 +94,17 @@ class ResultadoPricing:
             "custo_funding": "Risk Free",
             "perda_esperada": "PDD",
             "margem_financeira": "MOL",
-            "margem_antes_impostos": "MOL",
-            "custo_capital": "Operacional",
+            "margem_antes_impostos": "BAL",
+            "custo_capital": "Rem. Capital",
             "impostos": "Impostos",
             "margem_liquida": "MC Total Operação",
+            "coe": "COE",
         }
-
         periodos = ["TOTAL", "Ano 1", "Ano 2", "Ano 3", "Ano 4", "Ano 5"]
         values: dict[str, _ValorTemporalProxy] = {}
         for legacy_key, row_name in label_map.items():
-            por_periodo = {
-                periodo: float(self.results.get(periodo, {}).get(row_name, 0.0))
-                for periodo in periodos
-            }
+            por_periodo = {periodo: float(self.results.get(periodo, {}).get(row_name, 0.0)) for periodo in periodos}
             values[legacy_key] = _ValorTemporalProxy(por_periodo)
-
         return _LegacyMap(values)
 
 
@@ -140,7 +132,6 @@ def _build_contexto_por_ano(entrada: EntradaPricing) -> dict[str, dict[str, floa
 
         capital = saldo_medio * entrada.fator_risco * 0.11
         ctx[chave] = {
-            "ano": float(ano),
             "saldo_inicial": saldo_inicio,
             "saldo_final": saldo_final,
             "saldo_medio": saldo_medio,
@@ -158,9 +149,8 @@ def _build_contexto_por_ano(entrada: EntradaPricing) -> dict[str, dict[str, floa
     return ctx
 
 
-# Funções de linha (cada linha tem sua regra própria)
 def calc_rwa_operacao(ctx: dict[str, float], ano: int, total: bool = False) -> float:
-    return ctx["saldo_medio"] * 0.11 * 0 + ctx["capital"] / 0.11 if ctx["capital"] > 0 else 0.0
+    return ctx["capital"] / 0.11 if ctx["capital"] > 0 else 0.0
 
 
 def calc_credito(ctx: dict[str, float], ano: int, total: bool = False) -> float:
@@ -184,7 +174,7 @@ def calc_risk_free(ctx: dict[str, float], ano: int, total: bool = False) -> floa
 
 
 def calc_mob(ctx: dict[str, float], ano: int, total: bool = False) -> float:
-    return ctx["receita_credito"] - ctx["funding"]
+    return calc_credito(ctx, ano) - calc_risk_free(ctx, ano)
 
 
 def calc_pdd(ctx: dict[str, float], ano: int, total: bool = False) -> float:
@@ -195,13 +185,26 @@ def calc_mol(ctx: dict[str, float], ano: int, total: bool = False) -> float:
     return calc_mob(ctx, ano) - calc_pdd(ctx, ano)
 
 
+def _base_antes_imposto(ctx: dict[str, float], ano: int) -> float:
+    return calc_mol(ctx, ano) - ctx["opex"] - ctx["custo_capital"]
+
+
 def calc_impostos(ctx: dict[str, float], ano: int, total: bool = False) -> float:
-    base = calc_mol(ctx, ano) - ctx["opex"] - ctx["custo_capital"]
+    base = _base_antes_imposto(ctx, ano)
     return base * ctx["aliquota_imposto"] if base > 0 else 0.0
 
 
+def calcular_coe(ctx: dict[str, float], ano: int) -> float:
+    """COE (Custo da Operação Econômica) = funding + risco + operacional + impostos + custo de capital."""
+    return calc_risk_free(ctx, ano) + calc_pdd(ctx, ano) + ctx["opex"] + calc_impostos(ctx, ano) + ctx["custo_capital"]
+
+
+def calc_coe(ctx: dict[str, float], ano: int, total: bool = False) -> float:
+    return calcular_coe(ctx, ano)
+
+
 def calc_mc_total_operacao(ctx: dict[str, float], ano: int, total: bool = False) -> float:
-    return calc_mol(ctx, ano) - ctx["opex"] - ctx["custo_capital"] - calc_impostos(ctx, ano)
+    return calc_credito(ctx, ano) - calc_coe(ctx, ano)
 
 
 def calc_lucro_economico(ctx: dict[str, float], ano: int, total: bool = False) -> float:
@@ -210,23 +213,18 @@ def calc_lucro_economico(ctx: dict[str, float], ano: int, total: bool = False) -
 
 def calc_roae(ctx: dict[str, float], ano: int, total: bool = False) -> float:
     capital = ctx["capital"]
-    if capital <= 0:
-        return 0.0
-    return calc_lucro_economico(ctx, ano) / capital
+    return calc_lucro_economico(ctx, ano) / capital if capital > 0 else 0.0
 
 
 def _totalizar(valores: dict[str, float], regra: str, ctx_por_ano: dict[str, dict[str, float]]) -> float:
     anos = [k for k in valores.keys() if k.startswith("Ano ")]
     lista = [valores[a] for a in anos]
-
     if regra == "soma":
         return sum(lista)
     if regra == "media_ponderada_capital":
         pesos = [ctx_por_ano[a]["capital"] for a in anos]
         total_peso = sum(pesos)
-        if total_peso <= 0:
-            return 0.0
-        return sum(v * p for v, p in zip(lista, pesos)) / total_peso
+        return (sum(v * p for v, p in zip(lista, pesos)) / total_peso) if total_peso > 0 else 0.0
     if regra == "media":
         return sum(lista) / len(lista) if lista else 0.0
     raise ValueError(f"Regra de totalização inválida: {regra}")
@@ -237,6 +235,7 @@ LINE_CONFIG: dict[str, dict[str, Any]] = {
     "Crédito": {"calc": calc_credito, "totalizacao": "soma", "formato": "BRL"},
     "Operacional": {"calc": calc_operacional, "totalizacao": "soma", "formato": "BRL"},
     "Capital Médio": {"calc": calc_capital_medio, "totalizacao": "soma", "formato": "BRL"},
+    "COE": {"calc": calc_coe, "totalizacao": "soma", "formato": "BRL"},
     "ROAE": {"calc": calc_roae, "totalizacao": "media_ponderada_capital", "formato": "%"},
     "Lucro Econômico": {"calc": calc_lucro_economico, "totalizacao": "soma", "formato": "BRL"},
     "Accrual": {"calc": calc_accrual, "totalizacao": "soma", "formato": "BRL"},
@@ -255,15 +254,13 @@ def _simular_linhas(entrada: EntradaPricing) -> dict[str, dict[str, float]]:
 
     for linha in EXCEL_LAYOUT:
         cfg = LINE_CONFIG[linha]
-        calc = cfg["calc"]
-        valores_linha: dict[str, float] = {}
+        valores_linha = {}
         for ano in range(1, 6):
             chave_ano = f"Ano {ano}"
-            valores_linha[chave_ano] = float(calc(ctx_por_ano[chave_ano], ano, total=False))
+            valores_linha[chave_ano] = float(cfg["calc"](ctx_por_ano[chave_ano], ano, total=False))
         valores_linha["TOTAL"] = float(_totalizar(valores_linha, cfg["totalizacao"], ctx_por_ano))
         resultados_por_linha[linha] = valores_linha
 
-    # Transpõe para o contrato de saída esperado pela UI/resultados.
     periodos: dict[str, dict[str, float]] = {"TOTAL": {}}
     for ano in range(1, 6):
         periodos[f"Ano {ano}"] = {}
@@ -271,12 +268,9 @@ def _simular_linhas(entrada: EntradaPricing) -> dict[str, dict[str, float]]:
     for linha, valores in resultados_por_linha.items():
         periodos["TOTAL"][linha] = valores["TOTAL"]
         for ano in range(1, 6):
-            chave_ano = f"Ano {ano}"
-            periodos[chave_ano][linha] = valores[chave_ano]
+            periodos[f"Ano {ano}"][linha] = valores[f"Ano {ano}"]
 
-    # Aliases esperados pela UI existente (sem lógica na UI).
-    for periodo in periodos:
-        row = periodos[periodo]
+    for periodo, row in periodos.items():
         row["RWA Operação (BRL)"] = row.get("RWA Operação", 0.0)
         row["RoRWA Operação"] = row.get("ROAE", 0.0)
         row["Gastos"] = row.get("Operacional", 0.0)
@@ -297,23 +291,23 @@ def _simular_linhas(entrada: EntradaPricing) -> dict[str, dict[str, float]]:
 
 def _totais_compatibilidade(results: dict[str, dict[str, float]]) -> dict[str, float]:
     total = results["TOTAL"]
-
-    receita_financeira = total["Crédito"]
-    custo_funding = total["Risk Free"]
-    perda_esperada = total["PDD"]
-    margem_financeira = total["MOL"]
-    opex = total["Operacional"]
-    custo_capital = PARAMETROS_GLOBAIS.custo_capital * total["Capital Médio"]
-    margem_antes_impostos = margem_financeira - opex - custo_capital
-    impostos = total["Impostos"]
-    margem_liquida = total["MC Total Operação"]
-    lucro_distribuivel = total["Lucro Econômico"]
-    roae = total["ROAE"]
+    receita_financeira = total.get("Crédito", 0.0)
+    custo_funding = total.get("Risk Free", 0.0)
+    perda_esperada = total.get("PDD", 0.0)
+    margem_financeira = total.get("MOL", 0.0)
+    opex = total.get("Operacional", 0.0)
+    custo_capital = total.get("Rem. Capital", 0.0)
+    margem_antes_impostos = total.get("BAL", 0.0)
+    impostos = total.get("Impostos", 0.0)
+    margem_liquida = total.get("MC Total Operação", 0.0)
+    lucro_distribuivel = total.get("Lucro Econômico", 0.0)
+    roae = total.get("ROAE", 0.0)
+    coe = total.get("COE", 0.0)
 
     return {
         "perda_esperada": perda_esperada,
-        "rwa": total["RWA Operação"],
-        "capital_regulatorio": total["Capital Médio"],
+        "rwa": total.get("RWA Operação", 0.0),
+        "capital_regulatorio": total.get("Capital Médio", 0.0),
         "custo_capital": custo_capital,
         "receita_financeira": receita_financeira,
         "custo_funding": custo_funding,
@@ -324,6 +318,7 @@ def _totais_compatibilidade(results: dict[str, dict[str, float]]) -> dict[str, f
         "margem_liquida": margem_liquida,
         "lucro_distribuivel": lucro_distribuivel,
         "roae": roae,
+        "coe": coe,
     }
 
 
@@ -332,7 +327,6 @@ def simular_precificacao(entrada: EntradaPricing) -> ResultadoPricing:
     results = _simular_linhas(entrada)
     total = _totais_compatibilidade(results)
     spread_min = resolver_spread_minimo_roae(entrada)
-
     flag_roae = total["roae"] >= p.roae_meta
     flag_margem = total["margem_liquida"] > p.piso_margem_liquida
 
@@ -350,6 +344,7 @@ def simular_precificacao(entrada: EntradaPricing) -> ResultadoPricing:
         margem_liquida=total["margem_liquida"],
         lucro_distribuivel=total["lucro_distribuivel"],
         roae=total["roae"],
+        coe=total["coe"],
         spread_minimo=spread_min,
         preco_final_sugerido=entrada.funding_anual + spread_min,
         flag_viabilidade=flag_roae and flag_margem,
@@ -372,8 +367,7 @@ def resolver_spread_minimo_roae(entrada: EntradaPricing) -> float:
             spread_anual=spread,
             prazo_meses=entrada.prazo_meses,
         )
-        total_roae = _simular_linhas(ajuste)["TOTAL"]["ROAE"]
-        return total_roae - p.roae_meta
+        return _simular_linhas(ajuste)["TOTAL"]["ROAE"] - p.roae_meta
 
     low, high = p.spread_minimo_piso, p.spread_maximo_teto
     f_low, f_high = objetivo(low), objetivo(high)
@@ -391,5 +385,4 @@ def resolver_spread_minimo_roae(entrada: EntradaPricing) -> float:
             high = mid
         else:
             low = mid
-
     return (low + high) / 2
