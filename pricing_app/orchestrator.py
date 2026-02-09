@@ -30,5 +30,6 @@ def executar_pricing(
         fator_risco=fator_risco,
         funding_anual=funding,
         spread_anual=spread_anual,
+        prazo_meses=prazo_meses,
     )
     return simular_precificacao(entrada)
