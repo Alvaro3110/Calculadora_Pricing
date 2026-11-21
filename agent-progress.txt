@@ -1,4 +1,4 @@
-=== [2026-11-21 02:30:00] | COMMIT: pending | FEATURE: BOOTSTRAP (Fase 0) ===
+=== [2026-11-21 02:30:00] | COMMIT: 07db934 | FEATURE: BOOTSTRAP (Fase 0) ===
 - O que foi implementado:
   * Inicialização do Next.js 15 com App Router, TypeScript e Tailwind CSS v4.
   * Instalação das dependências quantitativas (decimal.js) e de testes (vitest, @vitest/coverage-v8, xlsx).
@@ -9,6 +9,23 @@
   * package.json, tsconfig.json, next.config.ts, components.json, src/components/ui/*
   * scripts/init.sh, scripts/check-architecture.mjs, scripts/extract-excel-oracle.mjs
   * feature_list.json, agent-progress.txt
-- Resultado do Harness: Em configuração
-- Próxima feature recomendada: FEAT-01 (Extração paramétrica e validação do Oracle Excel)
+- Resultado do Harness: PASS (typecheck, arch-lint, vitest)
+- Próxima feature: FEAT-01
+==========================================================
+
+=== [2026-11-21 02:32:00] | COMMIT: 2ccbb70 | FEATURE: FEAT-01 ===
+- O que foi implementado:
+  * Extrator determinístico scripts/extract-excel-oracle.mjs utilizando SheetJS (xlsx) em Node.js puro.
+  * Leitura e extração de 101 ratings (0 a 9.3) com curvas de PD IFRS9, Econômica e RWA.
+  * Extração de 64 produtos, 13 garantias financeiras, fatores de derivativos SA-CCR e 10 moedas/PTAX.
+  * Criação de testes unitários em tests/harness/oracle.test.ts cobrindo todos os critérios de aceite.
+  * Atualização de feature_list.json marcando FEAT-01 com "passes": true.
+- Arquivos criados/alterados:
+  * scripts/extract-excel-oracle.mjs
+  * tests/harness/oracle.test.ts
+  * tests/harness/smoke.test.ts
+  * feature_list.json
+  * evolucao.md
+- Resultado do Harness: PASS (0 erros de tipagem, 0 violações de arquitetura/shadcn, 0 erros no linter, 8/8 testes vitest)
+- Próxima feature recomendada: FEAT-02 (Utilitários matemáticos de alta precisão em src/engine/math-utils.ts)
 ==========================================================

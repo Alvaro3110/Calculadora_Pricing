@@ -96,28 +96,33 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | :--- | :--- | :---: |
 | `GEMINI.md` | Regras mestras de conduta e loop atômico do agente | Concluído |
 | `README.md` | Visão geral e guia de setup zero-to-one | Concluído |
-| `evolucao.md` | Log histórico e contínuo da evolução da engenharia | Concluído (este arquivo) |
+| `evolucao.md` | Log histórico e contínuo da evolução da engenharia | Concluído |
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | A criar na Etapa 3 |
-| `agent-progress.txt` | Log cronológico resumido de cada commit de feature | A criar na Etapa 3 |
-| `scripts/init.sh` | Script de inicialização e verificação de ambiente | A criar na Etapa 3 |
-| `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | A criar na Etapa 3 |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 PASS) |
+| `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
+| `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
+| `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
+| `scripts/extract-excel-oracle.mjs` | Extrator determinístico via SheetJS (xlsx) | Concluído |
 
 ---
 
-## 4. Próximos Passos Imediatos (Etapa 3)
+## 5. Etapa 3 e FEAT-01 Concluídas
 
 1. **Bootstrap da Aplicação:**
-   * Inicializar Next.js 15 (App Router) + TypeScript + Tailwind CSS na raiz.
-   * Instalar dependências matemáticas (`decimal.js`) e de testes (`vitest`, `@vitest/coverage-v8`).
+   * Next.js 15 + TypeScript + Tailwind CSS v4 configurados.
+   * `decimal.js`, `lucide-react`, `vitest`, `@vitest/coverage-v8`, `xlsx`, `clsx`, `tailwind-merge` instalados.
 2. **Componentes MCP shadcn/ui:**
-   * Inicializar o shadcn/ui via comando oficial do MCP e instalar todos os 20 componentes declarados em `shadcn_mcp_ui_architecture.md`.
-3. **Instalação dos Sensores do Harness:**
-   * Gerar `scripts/init.sh` com permissão de execução.
-   * Gerar `scripts/check-architecture.mjs` para impedir que código de UI entre em `src/engine/` e impedir tags HTML nativas na UI.
-   * Inicializar `feature_list.json` e `agent-progress.txt`.
-   * Adicionar script `"harness": "npm run typecheck && node scripts/check-architecture.mjs && npm run lint && npx vitest run tests/harness"` no `package.json`.
-4. **Validação de Linha de Base:**
-   * Executar `npm run harness` para certificar que o esqueleto do projeto inicia em estado 100% verde (Pass).
+   * Instalados todos os componentes do `shadcn/ui` requeridos (`card`, `input`, `label`, `select`, `tabs`, `table`, `badge`, `tooltip`, `slider`, `switch`, `accordion`, `dialog`, `separator`, `scroll-area`, `sidebar`, `chart`, `sheet`, `alert`, `dropdown-menu`).
+   * Corrigido hook `use-mobile.ts` com `useSyncExternalStore` para compatibilidade estrita com React 19 e regras do ESLint.
+3. **Sensores do Harness Operacionais:**
+   * `scripts/init.sh` e `scripts/check-architecture.mjs` ativos.
+   * `scripts/extract-excel-oracle.mjs` extrai 101 ratings, produtos, garantias financeiras, SA-CCR e moedas diretamente de `reference/CalcRent_Corporate_V20250507_1600.xlsx` sem dependências externas.
+   * `npm run harness` executa `typecheck`, `check-architecture`, `lint` e `vitest` com código de saída 0.
+   * `FEAT-01` validada com 7 testes em `tests/harness/oracle.test.ts`.
+
+---
+
+## 6. Próximo Passo
+* Implementar **FEAT-02**: Utilitários matemáticos de alta precisão (`src/engine/math-utils.ts`: Normal Acumulada, Acklam Inverse Normal, IRR/XIRR com `decimal.js`).

@@ -8,7 +8,7 @@
       "Exporta tabelas de segmentos (COI, Impostos), curvas de PD/LGD, CCF e fatores SA-CCR",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-02",
