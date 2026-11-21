@@ -147,7 +147,7 @@
 - Próxima feature recomendada: FEAT-09 (Painel de INPUT completo com presets e modal de amortização irregular)
 ==========================================================
 
-=== [2026-11-21 03:49:00] | COMMIT: feat-09 | FEATURE: FEAT-09 ===
+=== [2026-11-21 03:49:00] | COMMIT: 0eea028 | FEATURE: FEAT-09 ===
 - O que foi implementado:
   * src/components/simulator/types.ts: contrato compartilhado do Simulador, 5 presets rápidos e mapeador formStateToOperationInput.
   * src/components/simulator/irregular-amortization-dialog.tsx: modal Dialog shadcn/ui para edição de amortização irregular com validação soma === principal.
@@ -159,4 +159,19 @@
   * tests/harness/simulator-input.test.ts, feature_list.json, evolucao.md, agent-progress.txt
 - Resultado do Harness: PASS (212/212 testes passando em 11 arquivos, 0 erros tsc/arch/eslint)
 - Próxima feature: FEAT-10
+==========================================================
+
+=== [2026-11-21 03:50:00] | COMMIT: 091aee3 | FEATURE: FEAT-10 ===
+- O que foi implementado:
+  * src/components/simulator/kpi-cards.tsx: 6 KPI Cards institucionais (RoRWA, ROAE vs CoE, RORAC, EVA, BDI, RWA Médio & Cap. Reg. 15%) com semáforos e tabular-nums.
+  * src/components/simulator/charts-view.tsx: 2 gráficos Recharts (Evolução Mensal AreaChart e Cascata DRE Anual BarChart) integrados ao ChartContainer shadcn/ui.
+  * src/components/simulator/csv-export.ts e src/components/simulator/results-panel.tsx: DRE Anual (Anos 1-10 + Total), Fluxo Mensal (1-180) e exportação CSV UTF-8 BOM (23 colunas).
+  * src/components/simulator/simulator-workspace.tsx e src/app/page.tsx: integração Split-Pane completa do Simulador conectada ao motor calculateOperation.
+  * tests/harness/simulator-results.test.ts: 3 testes validando CSV (12m e 180m) e semáforos RoRWA.
+  * feature_list.json atualizado marcando FEAT-10 com "passes": true.
+- Arquivos criados/alterados:
+  * src/components/simulator/kpi-cards.tsx, charts-view.tsx, csv-export.ts, results-panel.tsx, simulator-workspace.tsx
+  * src/app/page.tsx, tests/harness/simulator-results.test.ts, feature_list.json, evolucao.md, agent-progress.txt
+- Resultado do Harness: PASS (212/212 testes passando em 11 arquivos, 0 erros tsc/arch/eslint)
+- Próxima onda: Onda 2 (FEAT-11 Portfólio/Relacionamento + FEAT-12 Auditoria & Oracle)
 ==========================================================

@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-09 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-10 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -241,5 +241,20 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 14. Próximo Passo
-* Consolidar **FEAT-10**: Painel de `RESULTADO` com 6 KPI Cards, Gráficos Recharts, DRE Anual, Fluxo Mensal exportável em CSV e integração Split-Pane na rota `/`.
+## 14. FEAT-10: Painel de RESULTADO, Gráficos Recharts, DRE Anual, Fluxo Mensal e Exportação CSV Concluída
+
+1. **6 KPI Cards Institucionais (`src/components/simulator/kpi-cards.tsx`):**
+   * **RoRWA Total** (semáforo Verde $\ge 2.20\%$, Âmbar $1.50\%\text{--}2.19\%$, Vermelho $< 1.50\%$), **ROAE Total** (vs. `CoE 14,70%` com spread em p.p./bps), **RORAC Total** (sobre CER médio), **Lucro Econômico (EVA)**, **BDI Total** e **RWA Médio Total** (com Capital Regulatório $15\%$ e split Crédito vs. Operacional).
+2. **Gráficos Recharts (`src/components/simulator/charts-view.tsx`):**
+   * Integrados ao `ChartContainer` do `shadcn/ui`: **Evolução Mensal (`AreaChart`)** (*Saldo Devedor vs. RWA Total vs. Cap. Regulatório*) e **Cascata DRE Anual (`BarChart`)** (*MOB, BAI, BDI e EVA*).
+3. **DRE Anual, Fluxo Mensal (1–180) e Exportação CSV (`results-panel.tsx` e `csv-export.ts`):**
+   * Tabela DRE Anual (Anos 1–10+ + Total) com todas as 14 rubricas e indicadores.
+   * Fluxo Mensal completo (`1..180` meses) em `ScrollArea` + `Table` com cabeçalho fixo e exportação UTF-8/BOM (separador `;`, 23 colunas) compatível com Excel pt-BR.
+4. **Integração Split-Pane (`simulator-workspace.tsx` e `src/app/page.tsx`):**
+   * Painel de `INPUT` (`420px`) conectado em tempo real via `calculateOperation` ao Painel de `RESULTADO`.
+   * Testes em `tests/harness/simulator-results.test.ts` (3/3 passando); total da suíte: **212/212 testes passando** em 11 arquivos.
+
+---
+
+## 15. Próximo Passo (Onda 2)
+* Implementar em paralelo **FEAT-11** (rotas `/portfolio` e `/relacionamento` com cálculo ponderado pelo RWA) e **FEAT-12** (rota `/auditoria` com parâmetros do Oracle e status dos testes *Golden Master*).

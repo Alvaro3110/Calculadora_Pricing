@@ -108,7 +108,7 @@
       "Tabela anual (Anos 1-10 + Total) e fluxo mensal (1-180) exportável em CSV",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-11",
