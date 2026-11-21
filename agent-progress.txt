@@ -115,7 +115,7 @@
 - Próxima feature recomendada: FEAT-07 (Invariantes Contábeis e Cenários Golden Master)
 ==========================================================
 
-=== [2026-11-21 03:32:00] | COMMIT: feat-07 | FEATURE: FEAT-07 ===
+=== [2026-11-21 03:32:00] | COMMIT: bde6908 | FEATURE: FEAT-07 ===
 - O que foi implementado:
   * src/engine/calculator.ts: orquestrador puro calculateOperation(input) e calculatePortfolio(operations) integrando cronograma, EAD (crédito/SA-CCR/leasing), mitigação financeira/pessoal, RWA (IRB/STD/Leasing/Op) e DRE/indicadores.
   * tests/harness/invariants.test.ts: 53 testes validando todos os invariantes contábeis e limites regulatórios de Basileia (ε = 1e-6) em 13 cenários.
@@ -130,4 +130,19 @@
   * agent-progress.txt
 - Resultado do Harness: PASS (204/204 testes passando em 9 arquivos, 0 erros tsc/arch/eslint)
 - Próxima feature: FEAT-08
+==========================================================
+
+=== [2026-11-21 03:33:00] | COMMIT: 1f836fc | FEATURE: FEAT-08 ===
+- O que foi implementado:
+  * src/components/theme-provider.tsx e src/components/theme-toggle.tsx: tema escuro (Terminal) / claro (Executivo) com useSyncExternalStore e localStorage.
+  * src/components/app-shell.tsx e src/app/layout.tsx: App Shell institucional responsivo com Sidebar shadcn/ui (collapsible="icon" + Sheet mobile) e navegação para Simulador (/), Portfólio (/portfolio), Relacionamento (/relacionamento) e Auditoria (/auditoria).
+  * src/app/page.tsx, src/app/portfolio/page.tsx, src/app/relacionamento/page.tsx, src/app/auditoria/page.tsx e src/app/globals.css: páginas base institucionais com tabular-nums usando exclusivamente componentes shadcn/ui.
+  * scripts/check-architecture.mjs: regex de tags HTML nativas ajustada para case-sensitive (bloqueia <button/<input/<select/<table sem falso positivo em <Button/<Input/<Select/<Table do shadcn/ui).
+  * feature_list.json atualizado marcando FEAT-08 com "passes": true.
+- Arquivos criados/alterados:
+  * src/components/theme-provider.tsx, src/components/theme-toggle.tsx, src/components/app-shell.tsx
+  * src/app/layout.tsx, src/app/globals.css, src/app/page.tsx, src/app/portfolio/page.tsx, src/app/relacionamento/page.tsx, src/app/auditoria/page.tsx
+  * scripts/check-architecture.mjs, feature_list.json, evolucao.md, agent-progress.txt
+- Resultado do Harness: PASS (204/204 testes passando em 9 arquivos, 0 erros tsc/arch/eslint)
+- Próxima feature recomendada: FEAT-09 (Painel de INPUT completo com presets e modal de amortização irregular)
 ==========================================================

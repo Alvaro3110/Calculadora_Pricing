@@ -86,7 +86,7 @@
       "Zero violações no sensor scripts/check-architecture.mjs",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-09",

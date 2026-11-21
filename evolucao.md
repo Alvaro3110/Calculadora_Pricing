@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-07 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-08 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -212,5 +212,21 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 12. Próximo Passo
-* Consolidar **FEAT-08**: App Shell Institucional com Sidebar `shadcn/ui`, alternância de tema escuro/claro e rotas `/`, `/portfolio`, `/relacionamento` e `/auditoria`.
+## 12. FEAT-08: App Shell Institucional com Sidebar shadcn/ui e Tema Escuro/Claro Concluída
+
+1. **Tema Escuro/Claro Reativo (`src/components/theme-provider.tsx` e `src/components/theme-toggle.tsx`):**
+   * Implementado com `React.useSyncExternalStore` + `localStorage` + sincronização DOM (`.dark` / `colorScheme`), 100% aderente às regras de React 19 ESLint (`react-hooks/set-state-in-effect`) e sem dependências externas extras.
+   * Alternância instantânea entre **Escuro (Terminal)** (default) e **Claro (Executivo)** via `DropdownMenu` + `Button` do `shadcn/ui`.
+2. **App Shell Institucional (`src/components/app-shell.tsx` e `src/app/layout.tsx`):**
+   * Composição com `SidebarProvider`, `Sidebar` (`collapsible="icon"` + `Sheet` mobile nativo), `SidebarRail`, `SidebarMenuButton` (`@base-ui/react` via prop `render`), `SidebarTrigger` e `TooltipProvider`.
+   * Navegação completa e responsiva para **Simulador (`/`)**, **Portfólio (`/portfolio`)**, **Relacionamento (`/relacionamento`)** e **Auditoria (`/auditoria`)**, com indicador de status do Oracle e parâmetros vigentes no rodapé (`CoE 14,70%`, `Cap. Reg. 15,00%`).
+   * Refinamento de tokens institucionais e utilitário `@utility font-numeric` (`tabular-nums lining-nums`) em `src/app/globals.css`.
+3. **Rotas Base Prontas para FEAT-09..12:**
+   * `src/app/page.tsx` (esqueleto Split-Pane 420px + fluido), `src/app/portfolio/page.tsx`, `src/app/relacionamento/page.tsx` e `src/app/auditoria/page.tsx` usando exclusivamente primitivos `shadcn/ui`.
+4. **Calibração do Sensor Estrutural (`scripts/check-architecture.mjs`):**
+   * Removida a flag `'i'` da regex de tags proibidas para evitar falso positivo em componentes PascalCase do `shadcn/ui` (`<Button>`, `<Input>`, `<Select>`, `<Table>`), mantendo 100% do bloqueio de tags HTML nativas (`<button>`, `<input>`, `<select>`, `<table>`).
+
+---
+
+## 13. Próximo Passo
+* Implementar **FEAT-09**: Painel de `INPUT` completo na rota `/` (Cadastro & Preço, Fluxo/Amortização com modal Irregular, Garantias/Derivativos SA-CCR e Presets de 1 clique) usando exclusivamente componentes `shadcn/ui`.

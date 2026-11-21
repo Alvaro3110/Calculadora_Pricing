@@ -58,8 +58,8 @@ for (const dir of uiDirs) {
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf-8');
     for (const { tag, name, shadcn } of forbiddenTags) {
-      // Procura por tag como <button ou <button ... mas não <button-like ou comentários
-      const regex = new RegExp(`${tag}(\\s|>|/)`, 'i');
+      // Procura por tag HTML nativa minúscula (<button, <input, <select, <table), permitindo componentes PascalCase do shadcn/ui (<Button, <Input, <Select, <Table)
+      const regex = new RegExp(`${tag}(\\s|>|/)`);
       if (regex.test(content)) {
         console.error(
           `\x1b[31m[UI-VIOLATION]\x1b[0m ${file}: Detectado uso de tag HTML nativa '${name}'. Use componentes oficiais instalados via MCP shadcn (${shadcn}) em vez de tags HTML nativas.`
