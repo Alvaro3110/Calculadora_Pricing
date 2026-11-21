@@ -48,3 +48,21 @@
 - Resultado do Harness: PASS (66 testes passando, 0 erros no tsc, 0 violações arquiteturais, 0 avisos no lint)
 - Próxima feature recomendada: FEAT-03 (Motor de cronograma financeiro mensal em src/engine/schedule.ts)
 ==========================================================
+
+=== [2026-11-21 03:03:00] | COMMIT: 0f2a904 | FEATURE: FEAT-03 ===
+- O que foi implementado:
+  * src/engine/schedule.ts: motor puro de cronograma mensal (1 a 180 meses) com Decimal.js.
+  * Suporte completo a Bullet, Mensal, Bimestral, Trimestral, Semestral, Anual e Irregular (mapa 1-indexed ou array).
+  * Carência de principal (0 <= C < N), frequência de pagamento de juros em caixa preservando accrual mensal, fees e undrawnLimit.
+  * Garantia matemática de conservação de principal e SaldoFim_N = 0.
+  * 19 testes unitários em tests/harness/schedule.test.ts.
+  * feature_list.json atualizado marcando FEAT-03 com "passes": true.
+- Arquivos criados/alterados:
+  * src/engine/schedule.ts
+  * tests/harness/schedule.test.ts
+  * feature_list.json
+  * evolucao.md
+  * agent-progress.txt
+- Resultado do Harness: PASS (85/85 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
+- Próxima feature recomendada: FEAT-04 (EAD Crédito/SA-CCR Derivativos e Mitigação de Garantias em src/engine/risk-and-capital.ts)
+==========================================================

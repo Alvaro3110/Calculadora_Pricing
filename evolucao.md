@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 e FEAT-02 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01, FEAT-02 e FEAT-03 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -142,5 +142,20 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 7. Próximo Passo
-* Implementar **FEAT-03**: Motor de cronograma financeiro mensal em `src/engine/schedule.ts` (1 a 180 meses, carência e sistemas de amortização Bullet, Mensal, Bimestral, Trimestral, Semestral, Anual e Irregular com conservação de principal).
+## 7. FEAT-03: Motor de Cronograma Financeiro Mensal Concluída
+
+1. **Implementação Pura com Precisão Arbitrária (`src/engine/schedule.ts`):**
+   * Motor 100% puro em TypeScript com `decimal.js`, livre de qualquer dependência de UI.
+   * **Intervalo Completo:** Suporta prazos de $1$ a $180$ meses ($15$ anos) com cálculo de ano contratual ($\lceil t/12 \rceil$).
+   * **Todos os Sistemas de Amortização:** `Bullet`, `Mensal`, `Bimestral`, `Trimestral`, `Semestral`, `Anual` e `Irregular` (aceitando mapa 1-indexed ou array de tamanho $N$).
+   * **Período de Carência ($C$):** Suporta $0 \le C < N$ com $\text{Amort}_t = 0$ durante a carência e liquidação exata na parcela final mesmo quando $(N - C)$ não é múltiplo exato da periodicidade.
+   * **Conservação Estrita de Principal:** Garantida via `Decimal.js` com $|\sum_{t=1}^N \text{Amort}_t - P| < 10^{-9}$ e $\text{SaldoFim}_N = 0$.
+   * **Competência vs. Caixa de Juros, Fees e Limite:** Calcula juros mensais por competência ($\text{Juros}_t = \text{SaldoIni}_t \times r_m$), juros pagos em caixa por frequência (`Bullet` a `Anual`), fees (`upfrontFee` e `monthlyFee`) e `undrawnLimit` para integração com EAD (`FEAT-04`).
+2. **Validação nos Sensores:**
+   * Criada suíte de 19 testes em `tests/harness/schedule.test.ts` validando todos os sistemas, carência, extremos de 1 e 180 meses, conservação de juros e erros de entrada.
+   * `npm run harness` executou com **85/85 testes passando** (4 arquivos), 0 erros de tipagem, 0 violações de arquitetura e 0 avisos no linter.
+
+---
+
+## 8. Próximo Passo
+* Implementar **FEAT-04**: Cálculo de EAD (Crédito e SA-CCR Derivativos) e mitigação de garantias (financeiras com descasamento cambial $+11.31\%$ e pessoais com substituição de PD/LGD) em `src/engine/risk-and-capital.ts`.
