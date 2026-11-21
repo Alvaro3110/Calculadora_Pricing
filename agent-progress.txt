@@ -1,0 +1,14 @@
+=== [2026-11-21 02:30:00] | COMMIT: pending | FEATURE: BOOTSTRAP (Fase 0) ===
+- O que foi implementado:
+  * Inicialização do Next.js 15 com App Router, TypeScript e Tailwind CSS v4.
+  * Instalação das dependências quantitativas (decimal.js) e de testes (vitest, @vitest/coverage-v8, xlsx).
+  * Inicialização e instalação dos componentes oficiais shadcn/ui via MCP shadcn.
+  * Criação dos scripts do harness: scripts/init.sh, scripts/check-architecture.mjs e scripts/extract-excel-oracle.mjs.
+  * Criação do arquivo de escopo feature_list.json com 12 features parametrizadas.
+- Arquivos criados/alterados:
+  * package.json, tsconfig.json, next.config.ts, components.json, src/components/ui/*
+  * scripts/init.sh, scripts/check-architecture.mjs, scripts/extract-excel-oracle.mjs
+  * feature_list.json, agent-progress.txt
+- Resultado do Harness: Em configuração
+- Próxima feature recomendada: FEAT-01 (Extração paramétrica e validação do Oracle Excel)
+==========================================================

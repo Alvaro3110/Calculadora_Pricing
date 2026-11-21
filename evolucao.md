@@ -1,0 +1,123 @@
+# Diário de Evolução e Registro Contínuo do Harness — CalcRent Corporate
+
+Este documento (`evolucao.md`) é parte integrante do **Harness Engineering** do projeto **CalcRent Corporate** (`Motor_Rentabilidade`). Ele registra de forma transparente e auditável o histórico de evolução do sistema, decisões de modelagem financeira, resultados de sensores e marcos concluídos pelo agente autônomo e pelos desenvolvedores.
+
+---
+
+## 1. Visão Geral da Sessão Inicial (Bootstrap Zero-to-One)
+
+* **Data / Hora de Início:** 21 de Novembro de 2026 — 01:50 BRT
+* **Diretório Raiz do Projeto:** `/home/alvarocruz/Documentos/2026/Motor_Rentabilidade`
+* **Ambiente de Execução:** Linux Ubuntu / Node.js v22.21.1 / Python 3.12 (venv isolado para extração Excel)
+* **Objetivo da Sessão:** Executar as Etapas 1 e 2 do projeto:
+  1. Organizar a arquitetura e diretórios do repositório a partir dos arquivos de especificação originais.
+  2. Inspecionar o oráculo matemático (`CalcRent_Corporate_V20250507_1600.xlsx`), extrair tabelas paramétricas e mapear as identidades contábeis e casos de teste reais.
+  3. Estruturar o harness para acompanhamento determinístico do progresso.
+
+---
+
+## 2. Histórico de Ações Executadas Nesta Sessão
+
+### 2.1 Etapa 1: Organização da Estrutura Base
+A pasta original continha arquivos soltos de documentação e uma planilha Excel de 23 MB. A estrutura foi reorganizada para atender ao protocolo de *Progressive Disclosure* do Harness:
+
+1. **Renomeação de Guias Mestres:**
+   * `antigravity_master_rules.md` $\longrightarrow$ `GEMINI.md` (regras globais e loop do agente).
+   * `project_readme_zero_to_one_setup.md` $\longrightarrow$ `README.md` (documento principal de apresentação do projeto).
+2. **Criação da Pasta `docs/` e Migração das Especificações:**
+   * `harness_engineering_specification.md` $\longrightarrow$ `docs/harness_engineering_specification.md` (e link simbólico `docs/01-HARNESS-ENGINEERING.md`).
+   * `excel_oracle_mathematical_specification.md` $\longrightarrow$ `docs/excel_oracle_mathematical_specification.md` (e link simbólico `docs/02-EXCEL-ORACLE-AND-MATH.md`).
+   * `shadcn_mcp_ui_architecture.md` $\longrightarrow$ `docs/shadcn_mcp_ui_architecture.md` (e link simbólico `docs/03-SHADCN-MCP-UI-ARCHITECTURE.md`).
+   * `bootstrap_feature_list_runbook.md` $\longrightarrow$ `docs/bootstrap_feature_list_runbook.md` (e link simbólico `docs/04-BOOTSTRAP-AND-FEATURES.md`).
+3. **Isolamento do Ground-Truth em `reference/`:**
+   * Criação do diretório `reference/`.
+   * Movimentação de `CalcRent_Corporate_V20250507_1600.xlsx` para `reference/`.
+   * Aplicação de permissões somente-leitura (`chmod 444`) para impedir modificações acidentais na planilha original.
+
+---
+
+### 2.2 Etapa 2: Inspeção do Excel Oracle e Descobertas Matemáticas
+A planilha Excel de 23.497.283 bytes foi inspecionada programmaticamente através das suas 20 abas.
+
+#### A. Diagnóstico de Fórmulas e Solução de Resiliência
+* **Descoberta:** Quando a planilha é aberta no LibreOffice ou convertida, várias fórmulas exibem `#NAME?` ou `#N/A`. Isso ocorre porque as fórmulas originais faziam referência a *intervalos nomeados proprietários do Excel* (`Moeda`, `Produto`, `Segmento`, etc.), cujas definições no XML estavam desacopladas.
+* **Solução:** Conforme preconizado na especificação matemática, o extrator operou em **Modo Resiliente**: leu diretamente os valores brutos das tabelas paramétricas nas abas `BASE_FINAL`, `BASE_PD_LGD`, `BASE_PRODUTO`, `PTAX_COE_PROXY` e reconstruiu a árvore de dependência exata das equações com base na aba `FLUXO`.
+
+#### B. Extração Concluída para `src/data/oracle-tables.json`
+Foi implementado e executado o extrator em Python/Node gerando o arquivo estruturado com:
+* **101 Ratings Internos (escala 0.0 a 9.3):**
+  * Curvas de `PD_IFRS9`, `PD_Economica`, `PD_RWA_SCIB`, `PD_RWA_Corporate` e Incorporadora.
+* **61 Produtos Financeiros:**
+  * Categorização, flags de maturidade, CCF (K2), LGD IRB, LGD CER, LGD IFRS 9 e LGD IFRS 9 CIB.
+* **13 Garantias Financeiras e 10 Não Financeiras:**
+  * Percentuais de mitigação e alíquotas de haircut regulatório (incluindo o acréscimo de $+11.31\%$ por descasamento cambial).
+* **Parâmetros Fiscais e de Rentabilidade por Segmento:**
+  * `Corporate`: COI $= 12.74\%$, Impostos $= 33.82\%$, Modelo RWA $= \text{IRB}$.
+  * `SCIB`: COI $= 25.33\%$, Impostos $= 33.47\%$, Modelo RWA $= \text{IRB}$ (com multiplicador $1.10$).
+  * `GIU`: COI $= 24.15\%$, Impostos $= 35.21\%$, Modelo RWA $= \text{STD}$.
+  * `Universidades`: COI $= 20.97\%$, Impostos $= 35.00\%$, Modelo RWA $= \text{STD}$.
+  * `E3`: COI $= 24.31\%$ , Impostos $= 35.95\%$, Modelo RWA $= \text{STD}$.
+  * `Private`: COI $= 44.46\%$, Impostos $= 35.47\%$, Modelo RWA $= \text{STD}$.
+* **Constantes Macroeconômicas e Regulatórias:**
+  * Capital Regulatório $= 15.0\%$.
+  * Remuneração de Capital (RemK) $= 12.9\%$ do RWA $\times$ Taxa de Recursos Livres ($1.90\%$ a.a.).
+  * CoE Anual $= 14.70\%$ a.a. $\implies$ CoE Mensal $= 1.149472\%$.
+  * Large Corporate F-IRB: LGD $= 40.0\%$, CCF $= 0\%$.
+  * Fator Pymes (SME): $\le \text{R\$ } 2.500.000 \rightarrow 76.19\%$; $> \text{R\$ } 2.500.000 \rightarrow 85.00\%$.
+* **Derivativos (SA-CCR Simplificado):**
+  * Multiplicador regulatório: $1.4 \times (\text{RC} + \text{AddOn})$.
+  * Supervisory Factors (SF): Juros ($0.5\%$), Câmbio ($4\%$), Commodities ($18\%$), Ações ($32\%$), Outros ($20\%$).
+  * Duration supervisória de juros: $(1 - e^{-0.05 \cdot \frac{N-t}{12}}) / 0.05$.
+  * Horizonte supervisório: $\sqrt{\min(1, \frac{N-t}{12})}$.
+
+#### C. Casos de Teste Reais Extraídos da Folha de Cálculo (Golden Master Ground Truth)
+Extraídos da aba `Portfolio` do Excel para validação contínua contra regressões:
+
+1. **Caso 1 — SCIB Comex 1MM BRL, Bullet 12m, Rating 6:**
+   * $\text{RWA}_{\text{Total Médio}} = \text{R\$ } 293.695,43$
+   * $\text{BDI}_{\text{Ano 1}} = \text{R\$ } 11.667,71$
+   * $\text{RoRWA}_{\text{Ano 1}} = 3.9727\%$
+   * $\text{ROAE}_{\text{Ano 1}} = 26.4848\%$ ($= 3.9727\% / 0.15$)
+2. **Caso 2 — Corporate Comex 1MM BRL, Bullet 12m, Rating 6:**
+   * $\text{RWA}_{\text{Total Médio}} = \text{R\$ } 564.693,05$
+   * $\text{BDI}_{\text{Ano 1}} = \text{R\$ } 14.534,48$
+   * $\text{RoRWA}_{\text{Ano 1}} = 2.5739\%$
+   * $\text{ROAE}_{\text{Ano 1}} = 17.1591\%$ ($= 2.5739\% / 0.15$)
+3. **Caso 3 — Portfólio Consolidado (Casos 1 e 2 somados):**
+   * $\text{RWA}_{\text{Portfólio}} = \text{R\$ } 858.388,49$
+   * $\text{BDI}_{\text{Portfólio}} = \text{R\$ } 26.202,18$
+   * $\text{RoRWA}_{\text{Portfólio}} = 3.0525\%$
+
+---
+
+## 3. Estado Atual dos Arquivos de Controle do Harness
+
+| Arquivo | Função no Harness | Status |
+| :--- | :--- | :---: |
+| `GEMINI.md` | Regras mestras de conduta e loop atômico do agente | Concluído |
+| `README.md` | Visão geral e guia de setup zero-to-one | Concluído |
+| `evolucao.md` | Log histórico e contínuo da evolução da engenharia | Concluído (este arquivo) |
+| `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
+| `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
+| `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | A criar na Etapa 3 |
+| `agent-progress.txt` | Log cronológico resumido de cada commit de feature | A criar na Etapa 3 |
+| `scripts/init.sh` | Script de inicialização e verificação de ambiente | A criar na Etapa 3 |
+| `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | A criar na Etapa 3 |
+
+---
+
+## 4. Próximos Passos Imediatos (Etapa 3)
+
+1. **Bootstrap da Aplicação:**
+   * Inicializar Next.js 15 (App Router) + TypeScript + Tailwind CSS na raiz.
+   * Instalar dependências matemáticas (`decimal.js`) e de testes (`vitest`, `@vitest/coverage-v8`).
+2. **Componentes MCP shadcn/ui:**
+   * Inicializar o shadcn/ui via comando oficial do MCP e instalar todos os 20 componentes declarados em `shadcn_mcp_ui_architecture.md`.
+3. **Instalação dos Sensores do Harness:**
+   * Gerar `scripts/init.sh` com permissão de execução.
+   * Gerar `scripts/check-architecture.mjs` para impedir que código de UI entre em `src/engine/` e impedir tags HTML nativas na UI.
+   * Inicializar `feature_list.json` e `agent-progress.txt`.
+   * Adicionar script `"harness": "npm run typecheck && node scripts/check-architecture.mjs && npm run lint && npx vitest run tests/harness"` no `package.json`.
+4. **Validação de Linha de Base:**
+   * Executar `npm run harness` para certificar que o esqueleto do projeto inicia em estado 100% verde (Pass).

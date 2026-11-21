@@ -1,0 +1,1 @@
+shadcn_mcp_ui_architecture.md

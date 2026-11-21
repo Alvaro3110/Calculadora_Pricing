@@ -1,0 +1,1836 @@
+{
+  "constants": {
+    "capital_reg_pct": 0.15,
+    "remk_pct": 0.129,
+    "coe_annual": 0.147,
+    "coe_monthly": 0.011494715485939944,
+    "taxa_rem_recursos_livres_annual": 0.019,
+    "turnover_large_corp_eur": 500000000.0,
+    "lgd_large_corp_firb": 0.4,
+    "currency_mismatch_haircut": 0.1131,
+    "sme_factor_threshold_brl": 2500000.0,
+    "sme_factor_low": 0.7619,
+    "sme_factor_high": 0.85
+  },
+  "segments": {
+    "Corporate": {
+      "coi": 0.1274,
+      "tax_rate": 0.3382,
+      "default_model": "IRB"
+    },
+    "SCIB": {
+      "coi": 0.2533,
+      "tax_rate": 0.3347,
+      "default_model": "IRB"
+    },
+    "GIU": {
+      "coi": 0.2415,
+      "tax_rate": 0.3521,
+      "default_model": "STD"
+    },
+    "Universidades": {
+      "coi": 0.2097,
+      "tax_rate": 0.35,
+      "default_model": "STD"
+    },
+    "E3": {
+      "coi": 0.2431,
+      "tax_rate": 0.3595,
+      "default_model": "STD"
+    },
+    "Private": {
+      "coi": 0.4446,
+      "tax_rate": 0.3547,
+      "default_model": "STD"
+    }
+  },
+  "ratings": [
+    {
+      "rating": 0.0,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.465333930974313,
+      "pd_ifrs9_incorp": 0.267924177440204,
+      "pd_econ_incorp": 0.00657135621327171,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.1,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.463800859960533,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.45,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.2,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.4622728397427,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.45,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.3,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.460749853680661,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.45,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.4,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.459231885189083,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.441303880815172,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.5,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.457718917737272,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.415847857664079,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.6,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.456210934848999,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.390833021755461,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.7,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.454707920102315,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.366379154874304,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.8,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.453209857129374,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.342594836806603,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 0.9,
+      "pd_ifrs9": 1.0,
+      "pd_econ": 0.451716729616257,
+      "pd_ifrs9_incorp": 1.0,
+      "pd_econ_incorp": 0.319575786045739,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.0,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.450228521302789,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.297403699698733,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.1,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.448745215982368,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.276145600867181,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.2,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.447266797501784,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.255853673067417,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.3,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.445793249761044,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.236565537323298,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.4,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.444324556713201,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.218304909784651,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.5,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.442860702364171,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.201082566630186,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.6,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.441401670772566,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.184897538389628,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.7,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.439947446049518,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.169738456869609,
+      "pd_rwa_scib": 0.199087311354319,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.8,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.438498012358506,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.155584983425326,
+      "pd_rwa_scib": 0.111301258385254,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 1.9,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.437053353915181,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.142409256058912,
+      "pd_rwa_scib": 0.111301258385254,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.0,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.4356134549872,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.130177303437758,
+      "pd_rwa_scib": 0.111301258385254,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.1,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.434178299894049,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.118850385251649,
+      "pd_rwa_scib": 0.111301258385254,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.2,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.432747873006875,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.108386229431909,
+      "pd_rwa_scib": 0.111301258385254,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.3,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.431322158748315,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.0987401469595142,
+      "pd_rwa_scib": 0.0704401622012404,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.4,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.429901141592325,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.0898660138611844,
+      "pd_rwa_scib": 0.0704401622012404,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.5,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.428484806064017,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.0817171173183234,
+      "pd_rwa_scib": 0.0704401622012404,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.6,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.42707313673948,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.0742468685509641,
+      "pd_rwa_scib": 0.0704401622012404,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.7,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.425666118245624,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.0674093893698556,
+      "pd_rwa_scib": 0.0704401622012404,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.8,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.424263735260002,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.0611599821765719,
+      "pd_rwa_scib": 0.0438281671301645,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 2.9,
+      "pd_ifrs9": 0.134825227608532,
+      "pd_econ": 0.42286597251065,
+      "pd_ifrs9_incorp": 0.246245727844972,
+      "pd_econ_incorp": 0.0554554949385913,
+      "pd_rwa_scib": 0.0438281671301645,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 3.0,
+      "pd_ifrs9": 0.037448302285717,
+      "pd_econ": 0.421472814775918,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0502545934915762,
+      "pd_rwa_scib": 0.0438281671301645,
+      "pd_rwa_corporate": 0.357032661677041,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 3.1,
+      "pd_ifrs9": 0.037448302285717,
+      "pd_econ": 0.38147879996935,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0455179536354359,
+      "pd_rwa_scib": 0.0438281671301645,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.747477595940965
+    },
+    {
+      "rating": 3.2,
+      "pd_ifrs9": 0.037448302285717,
+      "pd_econ": 0.345625313380243,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0412083850849339,
+      "pd_rwa_scib": 0.0438281671301645,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 3.3,
+      "pd_ifrs9": 0.037448302285717,
+      "pd_econ": 0.313141535673251,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0372908985734722,
+      "pd_rwa_scib": 0.0269732013933038,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 3.4,
+      "pd_ifrs9": 0.037448302285717,
+      "pd_econ": 0.283710762978529,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0337327264247808,
+      "pd_rwa_scib": 0.0269732013933038,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 3.5,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.257046057006786,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0305033058074775,
+      "pd_rwa_scib": 0.0269732013933038,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 3.6,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.232887447515469,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0275742327517737,
+      "pd_rwa_scib": 0.0269732013933038,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 3.7,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.21099939770264,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0249191938934616,
+      "pd_rwa_scib": 0.0269732013933038,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 3.8,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.191168507817149,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0225138818567022,
+      "pd_rwa_scib": 0.0164863188153541,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 3.9,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.173201434596219,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0203358992182768,
+      "pd_rwa_scib": 0.0164863188153541,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.329760457182509
+    },
+    {
+      "rating": 4.0,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.156923006245788,
+      "pd_ifrs9_incorp": 0.0293710443924464,
+      "pd_econ_incorp": 0.0183646551248526,
+      "pd_rwa_scib": 0.0164863188153541,
+      "pd_rwa_corporate": 0.133076314629986,
+      "pd_rwa_incorp": 0.0491795765329661
+    },
+    {
+      "rating": 4.1,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.094410781646068,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.0165812578661037,
+      "pd_rwa_scib": 0.0164863188153541,
+      "pd_rwa_corporate": 0.0582741383769243,
+      "pd_rwa_incorp": 0.0491795765329661
+    },
+    {
+      "rating": 4.2,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.0854178656857128,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.014968406039048,
+      "pd_rwa_scib": 0.0164863188153541,
+      "pd_rwa_corporate": 0.0582741383769243,
+      "pd_rwa_incorp": 0.0491795765329661
+    },
+    {
+      "rating": 4.3,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.0772815524995322,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.0135102803676229,
+      "pd_rwa_scib": 0.0100337812189151,
+      "pd_rwa_corporate": 0.0582741383769243,
+      "pd_rwa_incorp": 0.0491795765329661
+    },
+    {
+      "rating": 4.4,
+      "pd_ifrs9": 0.0219417002037434,
+      "pd_econ": 0.0699202480510692,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.0121924377588498,
+      "pd_rwa_scib": 0.0100337812189151,
+      "pd_rwa_corporate": 0.0582741383769243,
+      "pd_rwa_incorp": 0.0491795765329661
+    },
+    {
+      "rating": 4.5,
+      "pd_ifrs9": 0.0111976377008768,
+      "pd_econ": 0.0632601303856136,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.0110017087741834,
+      "pd_rwa_scib": 0.0100337812189151,
+      "pd_rwa_corporate": 0.0387913556511433,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 4.6,
+      "pd_ifrs9": 0.0111976377008768,
+      "pd_econ": 0.0572344093156236,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00992609936259536,
+      "pd_rwa_scib": 0.0100337812189151,
+      "pd_rwa_corporate": 0.0387913556511433,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 4.7,
+      "pd_ifrs9": 0.0111976377008768,
+      "pd_econ": 0.0517826566233779,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00895469743148447,
+      "pd_rwa_scib": 0.0100337812189151,
+      "pd_rwa_corporate": 0.0387913556511433,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 4.8,
+      "pd_ifrs9": 0.0111976377008768,
+      "pd_econ": 0.0468502000638748,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00807758461397958,
+      "pd_rwa_scib": 0.00609074511575369,
+      "pd_rwa_corporate": 0.0387913556511433,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 4.9,
+      "pd_ifrs9": 0.00532950857661984,
+      "pd_econ": 0.0427024065863363,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00728575341862852,
+      "pd_rwa_scib": 0.00609074511575369,
+      "pd_rwa_corporate": 0.0217426982544962,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 5.0,
+      "pd_ifrs9": 0.00532950857661984,
+      "pd_econ": 0.0388130014331217,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00657102981265001,
+      "pd_rwa_scib": 0.00609074511575369,
+      "pd_rwa_corporate": 0.0217426982544962,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 5.1,
+      "pd_ifrs9": 0.00532950857661984,
+      "pd_econ": 0.0352778496734546,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00592600118650789,
+      "pd_rwa_scib": 0.00609074511575369,
+      "pd_rwa_corporate": 0.0217426982544962,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 5.2,
+      "pd_ifrs9": 0.00532950857661984,
+      "pd_econ": 0.0320646853278608,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00534394957000039,
+      "pd_rwa_scib": 0.00609074511575369,
+      "pd_rwa_corporate": 0.0217426982544962,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 5.3,
+      "pd_ifrs9": 0.00532950857661984,
+      "pd_econ": 0.0291441812551398,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00481878991356803,
+      "pd_rwa_scib": 0.00369133790677856,
+      "pd_rwa_corporate": 0.0217426982544962,
+      "pd_rwa_incorp": 0.0183942390878991
+    },
+    {
+      "rating": 5.4,
+      "pd_ifrs9": 0.00297573678344566,
+      "pd_econ": 0.0264896814781593,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00434501320905058,
+      "pd_rwa_scib": 0.00369133790677856,
+      "pd_rwa_corporate": 0.0217426982544962,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 5.5,
+      "pd_ifrs9": 0.00297573678344566,
+      "pd_econ": 0.0239928358367093,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00391763419824128,
+      "pd_rwa_scib": 0.00369133790677856,
+      "pd_rwa_corporate": 0.0131731454356935,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 5.6,
+      "pd_ifrs9": 0.00297573678344566,
+      "pd_econ": 0.0217183012131015,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00353214340243391,
+      "pd_rwa_scib": 0.00369133790677856,
+      "pd_rwa_corporate": 0.0131731454356935,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 5.7,
+      "pd_ifrs9": 0.00297573678344566,
+      "pd_econ": 0.0196593937787597,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00318446319936775,
+      "pd_rwa_scib": 0.00369133790677856,
+      "pd_rwa_corporate": 0.0131731454356935,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 5.8,
+      "pd_ifrs9": 0.00297573678344566,
+      "pd_econ": 0.017795671952242,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00287090767359763,
+      "pd_rwa_scib": 0.0022349936188546,
+      "pd_rwa_corporate": 0.0131731454356935,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 5.9,
+      "pd_ifrs9": 0.00297573678344566,
+      "pd_econ": 0.0161086320257732,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00258814597076571,
+      "pd_rwa_scib": 0.0022349936188546,
+      "pd_rwa_corporate": 0.0131731454356935,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.0,
+      "pd_ifrs9": 0.00164250918579443,
+      "pd_econ": 0.0145961132713538,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00233316889424372,
+      "pd_rwa_scib": 0.0022349936188546,
+      "pd_rwa_corporate": 0.00801426586784592,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.1,
+      "pd_ifrs9": 0.00164250918579443,
+      "pd_econ": 0.0132203231610145,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00210325849312109,
+      "pd_rwa_scib": 0.0022349936188546,
+      "pd_rwa_corporate": 0.00801426586784592,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.2,
+      "pd_ifrs9": 0.00164250918579443,
+      "pd_econ": 0.0119742113008037,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00189596040271637,
+      "pd_rwa_scib": 0.0022349936188546,
+      "pd_rwa_corporate": 0.00801426586784592,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.3,
+      "pd_ifrs9": 0.00164250918579443,
+      "pd_econ": 0.0108455545700361,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00170905871204521,
+      "pd_rwa_scib": 0.0013524258924229,
+      "pd_rwa_corporate": 0.00801426586784592,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.4,
+      "pd_ifrs9": 0.00164250918579443,
+      "pd_econ": 0.00982328196628169,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00154055314648594,
+      "pd_rwa_scib": 0.0013524258924229,
+      "pd_rwa_corporate": 0.00801426586784592,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.5,
+      "pd_ifrs9": 0.000963847295771672,
+      "pd_econ": 0.00889291843879937,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00138863836786114,
+      "pd_rwa_scib": 0.0013524258924229,
+      "pd_rwa_corporate": 0.00486700374688753,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.6,
+      "pd_ifrs9": 0.000963847295771672,
+      "pd_econ": 0.00805066968764542,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00125168520801008,
+      "pd_rwa_scib": 0.0013524258924229,
+      "pd_rwa_corporate": 0.00486700374688753,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.7,
+      "pd_ifrs9": 0.000963847295771672,
+      "pd_econ": 0.00728819035793644,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00112822366544984,
+      "pd_rwa_scib": 0.0013524258924229,
+      "pd_rwa_corporate": 0.00486700374688753,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.8,
+      "pd_ifrs9": 0.000963847295771672,
+      "pd_econ": 0.00659792548376842,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00101692750775889,
+      "pd_rwa_scib": 0.000818080451177927,
+      "pd_rwa_corporate": 0.00486700374688753,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 6.9,
+      "pd_ifrs9": 0.000963847295771672,
+      "pd_econ": 0.00597303563043687,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000916600334760282,
+      "pd_rwa_scib": 0.000818080451177927,
+      "pd_rwa_corporate": 0.00486700374688753,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.0,
+      "pd_ifrs9": 0.000567252482011505,
+      "pd_econ": 0.00538035995991086,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000826162969365693,
+      "pd_rwa_scib": 0.000818080451177927,
+      "pd_rwa_corporate": 0.00295658145130796,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.1,
+      "pd_ifrs9": 0.000567252482011505,
+      "pd_econ": 0.00487029874415552,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000744642054027278,
+      "pd_rwa_scib": 0.000818080451177927,
+      "pd_rwa_corporate": 0.00295658145130796,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.2,
+      "pd_ifrs9": 0.000567252482011505,
+      "pd_econ": 0.00440859162473504,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000671159741115608,
+      "pd_rwa_scib": 0.000818080451177927,
+      "pd_rwa_corporate": 0.00295658145130796,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.3,
+      "pd_ifrs9": 0.000567252482011505,
+      "pd_econ": 0.00399065460553262,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000604924375200117,
+      "pd_rwa_scib": 0.000494749020468865,
+      "pd_rwa_corporate": 0.00295658145130796,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.4,
+      "pd_ifrs9": 0.000567252482011505,
+      "pd_econ": 0.00361233825589727,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000545222074166504,
+      "pd_rwa_scib": 0.000494749020468865,
+      "pd_rwa_corporate": 0.00295658145130796,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.5,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00316690661106199,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000491409124386041,
+      "pd_rwa_scib": 0.000494749020468865,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.6,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.0027775112112639,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000442905112783357,
+      "pd_rwa_scib": 0.000494749020468865,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.7,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00243599495537687,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000399186725665049,
+      "pd_rwa_scib": 0.000494749020468865,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.8,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00213647073630398,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000359782150606489,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 7.9,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00187377531181181,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000324266023585316,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.0,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00164338029980668,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000292254868933854,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.1,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00144131411742281,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000263402984595418,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.2,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00126409351829682,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000237398729646448,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.3,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.00110866354785816,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000213961175121431,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.4,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000798799965190384,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000192837082882887,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.5,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000716236599041543,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00017379818064465,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.6,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000642206920582839,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00015663870431196,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.7,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000575828894245841,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00014117318157295,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.8,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000516311650997875,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000127234433187937,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 8.9,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000462946065437178,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.00011467177069828,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 9.0,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000415096306832412,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 0.000103349371336703,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 9.1,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000372192263440437,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 9.31448127854045e-05,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 9.2,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000333722749840903,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 8.39477521147808e-05,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 9.3,
+      "pd_ifrs9": 0.000193619912650604,
+      "pd_econ": 0.000299229416355659,
+      "pd_ifrs9_incorp": 0.00288168737435323,
+      "pd_econ_incorp": 7.56587347606836e-05,
+      "pd_rwa_scib": 0.0003,
+      "pd_rwa_corporate": 0.00105770924495493,
+      "pd_rwa_incorp": 0.0024011924140614
+    },
+    {
+      "rating": 9.4,
+      "pd_ifrs9": 0.0,
+      "pd_econ": 0.0,
+      "pd_ifrs9_incorp": 0.0,
+      "pd_econ_incorp": 0.0,
+      "pd_rwa_scib": 0.0,
+      "pd_rwa_corporate": 0.0,
+      "pd_rwa_incorp": 0.0
+    },
+    {
+      "rating": 9.5,
+      "pd_ifrs9": 0.0,
+      "pd_econ": 0.0,
+      "pd_ifrs9_incorp": 0.0,
+      "pd_econ_incorp": 0.0,
+      "pd_rwa_scib": 0.0,
+      "pd_rwa_corporate": 0.0,
+      "pd_rwa_incorp": 0.0
+    },
+    {
+      "rating": 9.6,
+      "pd_ifrs9": 0.0,
+      "pd_econ": 0.0,
+      "pd_ifrs9_incorp": 0.0,
+      "pd_econ_incorp": 0.0,
+      "pd_rwa_scib": 0.0,
+      "pd_rwa_corporate": 0.0,
+      "pd_rwa_incorp": 0.0
+    },
+    {
+      "rating": 9.7,
+      "pd_ifrs9": 0.0,
+      "pd_econ": 0.0,
+      "pd_ifrs9_incorp": 0.0,
+      "pd_econ_incorp": 0.0,
+      "pd_rwa_scib": 0.0,
+      "pd_rwa_corporate": 0.0,
+      "pd_rwa_incorp": 0.0
+    },
+    {
+      "rating": 9.8,
+      "pd_ifrs9": 0.0,
+      "pd_econ": 0.0,
+      "pd_ifrs9_incorp": 0.0,
+      "pd_econ_incorp": 0.0,
+      "pd_rwa_scib": 0.0,
+      "pd_rwa_corporate": 0.0,
+      "pd_rwa_incorp": 0.0
+    },
+    {
+      "rating": 9.9,
+      "pd_ifrs9": 0.0,
+      "pd_econ": 0.0,
+      "pd_ifrs9_incorp": 0.0,
+      "pd_econ_incorp": 0.0,
+      "pd_rwa_scib": 0.0,
+      "pd_rwa_corporate": 0.0,
+      "pd_rwa_incorp": 0.0
+    },
+    {
+      "rating": 10.0,
+      "pd_ifrs9": 0.0,
+      "pd_econ": 0.0,
+      "pd_ifrs9_incorp": 0.0,
+      "pd_econ_incorp": 0.0,
+      "pd_rwa_scib": 0.0,
+      "pd_rwa_corporate": 0.0,
+      "pd_rwa_incorp": 0.0
+    }
+  ],
+  "products": [
+    {
+      "name": "ACC",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.5452,
+      "lgd_cer": 0.53,
+      "lgd_ifrs9": 0.281808846353705,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Antecipação / Agenda",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.0,
+      "lgd_ifrs9_cib": 0.0
+    },
+    {
+      "name": "BNDES",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.445,
+      "lgd_cer": 0.4334,
+      "lgd_ifrs9": 0.276788103483593,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Capital de Giro / Resolução 63 / FGI",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.5635,
+      "lgd_cer": 0.5467,
+      "lgd_ifrs9": 0.427968543401073,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Cartões",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.5433,
+      "lgd_cer": 0.5288,
+      "lgd_ifrs9": 0.375317012545743,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Cessão de Crédito",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.5635,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Cheque Empresa",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.5433,
+      "lgd_cer": 0.5288,
+      "lgd_ifrs9": 0.375317012545743,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Comex",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.5452,
+      "lgd_cer": 0.53,
+      "lgd_ifrs9": 0.281808846353705,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Confirming",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Conta Garantida",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.5433,
+      "lgd_cer": 0.5288,
+      "lgd_ifrs9": 0.375317012545743,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "CPR",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.6164
+    },
+    {
+      "name": "Debentures / Nota Promissória",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.6164
+    },
+    {
+      "name": "Derivativo",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.0,
+      "lgd_ifrs9_cib": 0.0
+    },
+    {
+      "name": "Desc. Títulos",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.5433,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Fiança - Técnica trade related (Bid, descomissionamento, completion, performance e antecipo)",
+      "maturity": true,
+      "k2": 0.2,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Fiança - judicial trade related (ICMS, ISS, PIS, COFINS, IVA)",
+      "maturity": true,
+      "k2": 0.2,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Fiança - Judiciais non trade related (IR e CSSL)",
+      "maturity": false,
+      "k2": 0.2,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Fiança - Judiciais non trade related (trabalhista e CADE)",
+      "maturity": false,
+      "k2": 0.2,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Fiança - Banco de Fomento, Merchants e Pagamento a compras de ativos (com condições precedentes)",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Fiança - Financeira - garante pagamentos non trade",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "FINAME Materiais",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.445,
+      "lgd_cer": 0.4334,
+      "lgd_ifrs9": 0.281808846353705,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Floorplan",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.2173,
+      "lgd_cer": 0.2105,
+      "lgd_ifrs9": 0.164387782307068,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "FRN",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.281808846353705,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Linha de Crédito (Revolving)",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.5433,
+      "lgd_cer": 0.53,
+      "lgd_ifrs9": 0.375317012545743,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Leasing",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "NCE",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.5452,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.281808846353705,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Outros rotativos",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.5433,
+      "lgd_cer": 0.5288,
+      "lgd_ifrs9": 0.375317012545743,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Plano Empresário / Imobiliário",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.131232934682033,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Rural",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.3202,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Comex + Derivativo",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.5452,
+      "lgd_cer": 0.53,
+      "lgd_ifrs9": 0.281808846353705,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Debentures/FRN + Derivativo",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Compror",
+      "maturity": true,
+      "k2": 1.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Vendor",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Linha de Crédito (Demais Créditos)",
+      "maturity": false,
+      "k2": 0.4,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.53,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Linha de Crédito (Demais Créditos) com MAC/MAE",
+      "maturity": false,
+      "k2": 0.0,
+      "lgd_irb": 0.3291,
+      "lgd_cer": 0.53,
+      "lgd_ifrs9": 0.313293843615231,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Ciclo Estendido (Negócios Imobiliário)",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.131232934682033,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Operações Estruturadas (Imobiliário)",
+      "maturity": false,
+      "k2": 0.4,
+      "lgd_irb": 0.3974,
+      "lgd_cer": 0.3856,
+      "lgd_ifrs9": 0.131232934682033,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "Internegócio Uruguai",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.5452,
+      "lgd_cer": 0.53,
+      "lgd_ifrs9": 0.281808846353705,
+      "lgd_ifrs9_cib": 0.3649
+    },
+    {
+      "name": "ACOES LISTADAS EM BOLSA",
+      "maturity": false,
+      "k2": 0.7879,
+      "lgd_irb": 0.2121,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "CAPITALIZACAO",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "CDB / POUPANCA",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "CDI",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "COMPROMISSADA",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "CERTIFICADO DE RECEBIVEIS IMOBILIARIOS (CRI)",
+      "maturity": false,
+      "k2": 0.6608,
+      "lgd_irb": 0.3392,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "DEPOSITO EXTERIOR / TIME DEPOSIT / NOTA OFFSHORE",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "FUNDOS DE RENDA FIXA / EUROBONDS / LETRAS DE CAMBIO",
+      "maturity": false,
+      "k2": 0.7879,
+      "lgd_irb": 0.2121,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "FUNDOS CUSTODIADOS EM BANCOS TERCEIROS",
+      "maturity": false,
+      "k2": 0.6465,
+      "lgd_irb": 0.3535,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "LCA",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "LETRA FINANCEIRA / LETRA HIPOTECARIA",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "LCI",
+      "maturity": false,
+      "k2": 1.0,
+      "lgd_irb": 0.0,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "TITULOS PUBLICOS",
+      "maturity": false,
+      "k2": 0.9435,
+      "lgd_irb": 0.0565000000000001,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Direitos de Cobrança",
+      "maturity": false,
+      "k2": 0.8,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Duplicatas",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.2,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Bens e Máquinas",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.25,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Nota Promissória",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.2,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Hipoteca Naval",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.25,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Hipoteca sobre Aeronaves",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.25,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "IMOVEL COMERCIAL (Hipoteca/AF)",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.2,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "IMOVEL RESIDENCIAL (Hipoteca/AF)",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.2,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Outras Garantias Reais",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.4,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    },
+    {
+      "name": "Veículos",
+      "maturity": false,
+      "k2": 0.6,
+      "lgd_irb": 0.4,
+      "lgd_cer": 0.25,
+      "lgd_ifrs9": 0.4,
+      "lgd_ifrs9_cib": 0.4
+    }
+  ],
+  "financial_guarantees": [
+    {
+      "name": "ACOES LISTADAS EM BOLSA",
+      "mitigation": 0.7879,
+      "haircut": 0.2121
+    },
+    {
+      "name": "CAPITALIZACAO",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "CDB / POUPANCA",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "CDI",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "COMPROMISSADA",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "CERTIFICADO DE RECEBIVEIS IMOBILIARIOS (CRI)",
+      "mitigation": 0.6608,
+      "haircut": 0.3392
+    },
+    {
+      "name": "DEPOSITO EXTERIOR / TIME DEPOSIT / NOTA OFFSHORE",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "FUNDOS DE RENDA FIXA / EUROBONDS / LETRAS DE CAMBIO",
+      "mitigation": 0.7879,
+      "haircut": 0.2121
+    },
+    {
+      "name": "FUNDOS CUSTODIADOS EM BANCOS TERCEIROS",
+      "mitigation": 0.6465,
+      "haircut": 0.3535
+    },
+    {
+      "name": "LCA",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "LETRA FINANCEIRA / LETRA HIPOTECARIA",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "LCI",
+      "mitigation": 1.0,
+      "haircut": 0.0
+    },
+    {
+      "name": "TITULOS PUBLICOS",
+      "mitigation": 0.9435,
+      "haircut": 0.0565000000000001
+    }
+  ],
+  "non_financial_guarantees": [
+    {
+      "name": "Direitos de Cobrança",
+      "mitigation": 0.8,
+      "haircut": 0.4,
+      "lgd": 0.4
+    },
+    {
+      "name": "Duplicatas",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.2
+    },
+    {
+      "name": "Bens e Máquinas",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.25
+    },
+    {
+      "name": "Nota Promissória",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.2
+    },
+    {
+      "name": "Hipoteca Naval",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.25
+    },
+    {
+      "name": "Hipoteca sobre Aeronaves",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.25
+    },
+    {
+      "name": "IMOVEL COMERCIAL (Hipoteca/AF)",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.2
+    },
+    {
+      "name": "IMOVEL RESIDENCIAL (Hipoteca/AF)",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.2
+    },
+    {
+      "name": "Outras Garantias Reais",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.4
+    },
+    {
+      "name": "Veículos",
+      "mitigation": 0.6,
+      "haircut": 0.4,
+      "lgd": 0.25
+    }
+  ],
+  "saccr_factors": {
+    "Juros": {
+      "sf": 0.005,
+      "name_en": "Rates"
+    },
+    "Câmbio": {
+      "sf": 0.04,
+      "name_en": "FX"
+    },
+    "Ações": {
+      "sf": 0.32,
+      "name_en": "Equity single"
+    },
+    "Commodities": {
+      "sf": 0.18,
+      "name_en": "Agricultural/Oil&Gas"
+    },
+    "Outros": {
+      "sf": 0.2,
+      "name_en": "Equity index"
+    }
+  },
+  "currencies": {
+    "US Dollar": 6.188563,
+    "Euro": 6.437672,
+    "British Pound": 7.750758,
+    "Indian Rupee": 0.072741,
+    "Australian Dollar": 3.865522,
+    "Canadian Dollar": 4.304709,
+    "Singapore Dollar": 4.558526,
+    "Swiss Franc": 6.882994,
+    "Malaysian Ringgit": 1.37832,
+    "Japanese Yen": 0.039385
+  },
+  "portfolio_golden_cases": [
+    {
+      "id": "CASE-01-SCIB",
+      "operation_id": 1,
+      "group": "abc",
+      "segment": "SCIB",
+      "large_corporate": true,
+      "internal_rating": 6.0,
+      "product": "Comex",
+      "spread_annual": 0.015,
+      "fee_year_1": 0.0,
+      "principal": 1000000.0,
+      "term_months": 12,
+      "amortization": "Bullet",
+      "interest_amortization": "Bullet",
+      "grace_months": 0,
+      "expected_outputs": {
+        "rwa_total_mean": 293695.434581834,
+        "rwa_mean_year_1": 293695.434581834,
+        "bdi_year_1": 11667.7060098737,
+        "rorwa_year_1": 0.0397272297626496,
+        "roae_year_1": 0.264848198417664,
+        "rorwa_total": 0.0397272297626496
+      }
+    },
+    {
+      "id": "CASE-02-CORP",
+      "operation_id": 2,
+      "group": "abc",
+      "segment": "Corporate",
+      "large_corporate": true,
+      "internal_rating": 6.0,
+      "product": "Comex",
+      "spread_annual": 0.015,
+      "fee_year_1": 0.0,
+      "principal": 1000000.0,
+      "term_months": 12,
+      "amortization": "Bullet",
+      "interest_amortization": "Bullet",
+      "grace_months": 0,
+      "expected_outputs": {
+        "rwa_total_mean": 564693.054251726,
+        "rwa_mean_year_1": 564693.054251726,
+        "bdi_year_1": 14534.4754491426,
+        "rorwa_year_1": 0.0257387182996296,
+        "roae_year_1": 0.171591455330864,
+        "rorwa_total": 0.0257387182996296
+      }
+    },
+    {
+      "id": "CASE-03-PORTFOLIO-AGGREGATE",
+      "operations": [
+        "CASE-01-SCIB",
+        "CASE-02-CORP"
+      ],
+      "expected_outputs": {
+        "rwa_total_mean_portfolio": 858388.48883356,
+        "rwa_mean_year_1_portfolio": 858388.48883356,
+        "rorwa_total_portfolio": 0.0305248518588848,
+        "rorwa_year_1_portfolio": 0.0305248518588848
+      }
+    }
+  ]
+}
