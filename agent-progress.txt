@@ -146,3 +146,17 @@
 - Resultado do Harness: PASS (204/204 testes passando em 9 arquivos, 0 erros tsc/arch/eslint)
 - Próxima feature recomendada: FEAT-09 (Painel de INPUT completo com presets e modal de amortização irregular)
 ==========================================================
+
+=== [2026-11-21 03:49:00] | COMMIT: feat-09 | FEATURE: FEAT-09 ===
+- O que foi implementado:
+  * src/components/simulator/types.ts: contrato compartilhado do Simulador, 5 presets rápidos e mapeador formStateToOperationInput.
+  * src/components/simulator/irregular-amortization-dialog.tsx: modal Dialog shadcn/ui para edição de amortização irregular com validação soma === principal.
+  * src/components/simulator/input-panel.tsx: painel completo de INPUT (Cadastro & Preço, Fluxo 1-180m com Slider, Garantias Financeiras com alerta +11,31% FX, Garantia Pessoal e Derivativos SA-CCR).
+  * tests/harness/simulator-input.test.ts: 5 testes validando todos os presets e mapeamentos contra calculateOperation.
+  * feature_list.json atualizado marcando FEAT-09 com "passes": true.
+- Arquivos criados/alterados:
+  * src/components/simulator/types.ts, src/components/simulator/irregular-amortization-dialog.tsx, src/components/simulator/input-panel.tsx
+  * tests/harness/simulator-input.test.ts, feature_list.json, evolucao.md, agent-progress.txt
+- Resultado do Harness: PASS (212/212 testes passando em 11 arquivos, 0 erros tsc/arch/eslint)
+- Próxima feature: FEAT-10
+==========================================================

@@ -97,7 +97,7 @@
       "Inclui presets de 1 clique e modal de amortização irregular",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-10",

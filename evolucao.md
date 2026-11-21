@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-08 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-09 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -228,5 +228,18 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 13. Próximo Passo
-* Implementar **FEAT-09**: Painel de `INPUT` completo na rota `/` (Cadastro & Preço, Fluxo/Amortização com modal Irregular, Garantias/Derivativos SA-CCR e Presets de 1 clique) usando exclusivamente componentes `shadcn/ui`.
+## 13. FEAT-09: Painel de INPUT Completo do Simulador Concluída
+
+1. **Contrato Compartilhado (`src/components/simulator/types.ts`):**
+   * Estado serializável `SimulatorFormState`, 5 presets institucionais de 1 clique (`Corporate Bullet 10MM`, `Giro com Garantia USD`, `Swap Juros SA-CCR`, `SME Fator Pymes`, `SCIB Comex 1MM`), conversor puro `formStateToOperationInput` sem duplicação de fórmulas, formatadores pt-BR e semáforos `getRorwaSemaphore`.
+2. **Painel de INPUT (`src/components/simulator/input-panel.tsx`) e Modal Irregular (`irregular-amortization-dialog.tsx`):**
+   * Construído 100% com componentes oficiais `shadcn/ui` (`Select`, `Tabs`, `Slider`, `Input`, `Switch`, `Accordion`, `Dialog`, `Table`, `Badge`, `Button`, `ScrollArea`, `Alert`).
+   * **Aba Cadastro & Preço:** Segmento, Rating `0.1–9.3` com PD dinâmica do Oracle, 40 produtos de crédito/derivativos/leasing, Principal/Limite, Spread, Fees, `Switch` Large Corporate e Elegível Pymes (`Fator 76,19%` / `85,00%`).
+   * **Aba Fluxo:** `Slider` + `Input` de Prazo (`1–180m`) e Carência, sistemas de amortização e modal interativo para cronograma `Irregular` com distribuição igual e validação em tempo real de `soma === principal`.
+   * **Aba Garantias & Derivativos:** `Accordion` com 3 garantias financeiras exibindo automaticamente `Badge` de **`+11,31% Haircut Cambial`** no descasamento de moeda, Garantia Pessoal (Aval/Fiança) e parâmetros SA-CCR.
+3. **Testes no Harness:** `tests/harness/simulator-input.test.ts` (5/5 testes passando).
+
+---
+
+## 14. Próximo Passo
+* Consolidar **FEAT-10**: Painel de `RESULTADO` com 6 KPI Cards, Gráficos Recharts, DRE Anual, Fluxo Mensal exportável em CSV e integração Split-Pane na rota `/`.
