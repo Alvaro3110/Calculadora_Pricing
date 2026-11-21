@@ -118,7 +118,7 @@
       "Rotas /portfolio e /relacionamento funcionais com cálculo ponderado pelo RWA",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-12",

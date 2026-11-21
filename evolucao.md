@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-10 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-11 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -256,5 +256,16 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 15. Próximo Passo (Onda 2)
-* Implementar em paralelo **FEAT-11** (rotas `/portfolio` e `/relacionamento` com cálculo ponderado pelo RWA) e **FEAT-12** (rota `/auditoria` com parâmetros do Oracle e status dos testes *Golden Master*).
+## 15. FEAT-11: Módulo de Portfólio Multi-Operação e Visão Relacionamento Concluída
+
+1. **Rota `/portfolio` (`src/components/portfolio/portfolio-workspace.tsx` e `src/app/portfolio/page.tsx`):**
+   * Pré-carregada com os casos de referência do Oracle (*SCIB Comex 1MM* + *Corporate Comex 1MM*), permitindo adicionar operações via presets ou `Dialog` customizado, editar Principal/Spread inline, duplicar e remover operações.
+   * Agregação ponderada pelo RWA via `calculatePortfolio` com 6 KPI Cards consolidados, 2 gráficos Recharts (`RWA vs. BDI` e `RoRWA %` por operação vs. meta/média do portfólio) e tabela consolidada com participação no RWA (%).
+2. **Rota `/relacionamento` (`src/components/relationship/relationship-workspace.tsx` e `src/app/relacionamento/page.tsx`):**
+   * Modela a **Carteira Atual do Cliente (12m)** + **Operação Nova Proposta** via `calculateOperation` e `calculatePortfolioReturns`, exibindo impacto marginal ($\Delta\text{RoRWA}$ e $\Delta\text{ROAE}$ em bps, $\Delta\text{BDI}$, $\Delta\text{RWA}$, $\Delta\text{EVA}$), gráfico comparativo Antes vs. Nova vs. Combinado e tabela executiva completa.
+3. **Validação:** 6 testes de harness em `tests/harness/portfolio-relationship.test.ts` validando agregação ponderada e cenários acretivo, dilutivo e neutro com precisão $< 10^{-6}$.
+
+---
+
+## 16. Próximo Passo
+* Consolidar **FEAT-12**: Tela de Auditoria & Oracle na rota `/auditoria`, validar `npm run build` + `npm run harness` e publicar no GitHub.

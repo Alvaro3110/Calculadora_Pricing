@@ -175,3 +175,17 @@
 - Resultado do Harness: PASS (212/212 testes passando em 11 arquivos, 0 erros tsc/arch/eslint)
 - Próxima onda: Onda 2 (FEAT-11 Portfólio/Relacionamento + FEAT-12 Auditoria & Oracle)
 ==========================================================
+
+=== [2026-11-21 03:58:00] | COMMIT: feat-11 | FEATURE: FEAT-11 ===
+- O que foi implementado:
+  * src/components/portfolio/portfolio-workspace.tsx e src/app/portfolio/page.tsx: módulo multi-operação conectado a calculatePortfolio (KPIs ponderados pelo RWA, gráficos Recharts, edição inline e modal Dialog de adição).
+  * src/components/relationship/relationship-workspace.tsx e src/app/relacionamento/page.tsx: visão Relacionamento (Carteira Atual + Operação Nova) com impacto marginal ΔRoRWA/ΔROAE em bps via calculatePortfolioReturns.
+  * tests/harness/portfolio-relationship.test.ts: 6 testes de harness validando agregação ponderada e impacto marginal (< 1e-6).
+  * feature_list.json atualizado marcando FEAT-11 com "passes": true.
+- Arquivos criados/alterados:
+  * src/components/portfolio/portfolio-workspace.tsx, src/app/portfolio/page.tsx
+  * src/components/relationship/relationship-workspace.tsx, src/app/relacionamento/page.tsx
+  * tests/harness/portfolio-relationship.test.ts, feature_list.json, evolucao.md, agent-progress.txt
+- Resultado do Harness: PASS (222/222 testes passando em 13 arquivos, 0 erros tsc/arch/eslint, build OK)
+- Próxima feature: FEAT-12
+==========================================================
