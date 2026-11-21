@@ -64,7 +64,7 @@
       "Garante reversão integral de PDD no vencimento sem default",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-07",

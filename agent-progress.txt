@@ -83,7 +83,7 @@
 - Próxima feature recomendada: FEAT-05 (Cálculo de RWA Regulatório IRB/STD/Leasing e RWA Operacional)
 ==========================================================
 
-=== [2026-11-21 03:16:00] | COMMIT: feat-05 | FEATURE: FEAT-05 ===
+=== [2026-11-21 03:16:00] | COMMIT: 08f606e | FEATURE: FEAT-05 ===
 - O que foi implementado:
   * src/engine/types.ts: contratos TypeScript compartilhados do motor puro (MonthlyRwaResult, MonthlyPnlInput, MonthlyPnlResult, OperationReturnsSummary).
   * src/engine/rwa.ts: motor puro de RWA IRB (correlação R com ajuste SME, maturidade M in [1,5], Fator Pymes), STD, Leasing (VP contraprestações + VP VRG) e RWA Operacional (0 para derivativos puros).
@@ -98,4 +98,19 @@
   * agent-progress.txt
 - Resultado do Harness: PASS (140/140 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
 - Próxima feature: FEAT-06
+==========================================================
+
+=== [2026-11-21 03:17:00] | COMMIT: d517b0f | FEATURE: FEAT-06 ===
+- O que foi implementado:
+  * src/engine/pnl-and-returns.ts: motor puro de PDD IFRS 9 com reversão integral no vencimento sem default, Capital Econômico (CER), cascata DRE gerencial (MOB -> PDD -> MOL -> COI -> BAI -> RemK -> Impostos -> BDI -> EVA), consolidação anual/total (RoRWA, ROAE, RORAC) e agregação ponderada de portfólio (calculatePortfolioReturns).
+  * 15 testes unitários em tests/harness/pnl-and-returns.test.ts cobrindo identidades contábeis (< 1e-6), reversão integral de PDD, consistência ROAE = RoRWA / 0.15 e portfólio.
+  * feature_list.json atualizado marcando FEAT-06 com "passes": true.
+- Arquivos criados/alterados:
+  * src/engine/pnl-and-returns.ts
+  * tests/harness/pnl-and-returns.test.ts
+  * feature_list.json
+  * evolucao.md
+  * agent-progress.txt
+- Resultado do Harness: PASS (140/140 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
+- Próxima feature recomendada: FEAT-07 (Invariantes Contábeis e Cenários Golden Master)
 ==========================================================

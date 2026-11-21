@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-05 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-06 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -184,5 +184,19 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 10. Próximo Passo
-* Consolidar **FEAT-06**: PDD (IFRS 9), Capital Econômico (CER), DRE Gerencial e Indicadores (`RoRWA`, `ROAE`, `RORAC`, `EVA`).
+## 10. FEAT-06: PDD (IFRS 9), Capital Econômico (CER), DRE Gerencial e Indicadores Concluída
+
+1. **Implementação Pura da DRE e Indicadores (`src/engine/pnl-and-returns.ts`):**
+   * **Parâmetros por Segmento (`getSegmentPnlParams`):** Lê COI e alíquota de impostos dos 6 segmentos diretamente de `src/data/oracle-tables.json`.
+   * **PDD (IFRS 9) com Reversão Integral:** $\text{ECL}_t = \text{SaldoFim}_t \times \text{PD}_{\text{IFRS9}} \times \text{LGD}_{\text{IFRS9, mitigada}, t}$, $\text{PDD}_1 = \text{ECL}_1$, $\text{PDD}_t = \text{ECL}_t - \text{ECL}_{t-1}$, garantindo matematicamente $|\sum_{t=1}^N \text{PDD}_t| = 0 < 10^{-6}$ quando $\text{SaldoFim}_N = 0$.
+   * **Capital Econômico (`CER_t`):** $\text{CER}_t = \text{UL}_{\text{Cred}, t} + \text{CER}_{\text{Op}, t}$ (com fallback $8\%$ do RWA quando não informado explicitamente).
+   * **Cascata DRE Gerencial (`calculatePnlAndReturns`):** $\text{MOB} \to \text{PDD} \to \text{MOL} \to \text{COI} \to \text{BAI} \to \text{RemK} \to \text{Impostos} \to \text{BDI} \to \text{Lucro Econômico (EVA)}$ usando `Decimal.js` (precisão 40) e taxas mensais compostas via `annualToMonthly`.
+   * **Consolidação Anual (Anos 1 a 10+), Total e Portfólio (`calculatePortfolioReturns`):** Calcula `RoRWA`, `ROAE` ($= \text{RoRWA} / 0.15$), `RORAC` e agregação ponderada de portfólio pelo RWA médio.
+2. **Validação nos Sensores:**
+   * 15 testes unitários em `tests/harness/pnl-and-returns.test.ts` validando todas as identidades contábeis em todos os meses, reversão integral de PDD e agregação de portfólio.
+   * `npm run harness` executou com **140/140 testes passando** (7 arquivos), 0 erros de tipagem, 0 violações de arquitetura e 0 avisos no linter.
+
+---
+
+## 11. Próximo Passo
+* Implementar **FEAT-07**: Orquestrador unificado `calculateOperation(input)` + suíte completa de Invariantes Contábeis (`tests/harness/invariants.test.ts`) e Cenários *Golden Master* (`tests/harness/golden-cases.test.ts`) com validação cruzada contra o Excel Oracle (tolerância $< 10^{-6}$).
