@@ -129,6 +129,6 @@
       "npm run build e npm run harness executam com 0 erros",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   }
 ]

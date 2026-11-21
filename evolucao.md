@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-11 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (**12/12 PASS — 100%**) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -267,5 +267,13 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 16. Próximo Passo
-* Consolidar **FEAT-12**: Tela de Auditoria & Oracle na rota `/auditoria`, validar `npm run build` + `npm run harness` e publicar no GitHub.
+## 16. FEAT-12: Tela de Auditoria & Oracle e Entrega Completa (12/12 Features)
+
+1. **Validador Golden Master Ao Vivo (`src/components/audit/golden-runner.ts`):**
+   * Executa 10 verificações determinísticas em tempo real diretamente sobre `calculateOperation`, `calculatePortfolio`, `calculatePortfolioReturns` e `oracleData` com tolerância $\epsilon = 10^{-6}$ (3 casos Golden Master do Oracle, coerência direcional SCIB vs. Corporate, conservação de principal, identidades da DRE, reversão integral de PDD, limites Basileia $R \in [0.12, 0.24]$ e $M_t \in [1, 5]$, derivativo puro SA-CCR e descasamento cambial $+11.31\%$).
+2. **Rota `/auditoria` (`src/components/audit/audit-workspace.tsx` e `src/app/auditoria/page.tsx`):**
+   * Banner executivo de aprovação (`100% APROVADO · ε < 1e-6`), botão de reexecução da auditoria e 4 abas institucionais (`Validação Golden Master`, `Constantes & Segmentos`, `Curva de Ratings & Produtos` com busca em 101 ratings e 40 produtos, e `Garantias & PTAX`).
+3. **Validação Final do Projeto:**
+   * `npm run harness`: **PASS** (`tsc --noEmit` 0 erros, `check-architecture.mjs` 0 violações, `eslint` 0 erros/0 avisos, **13 arquivos | 222/222 testes passando**).
+   * `npm run build`: **PASS** (build de produção Next.js 16.4.6 / Turbopack concluído com 0 erros, rotas `/`, `/portfolio`, `/relacionamento` e `/auditoria` pré-renderizadas).
+   * Todas as 12 features (`FEAT-01` a `FEAT-12`) marcadas com `"passes": true` em `feature_list.json`.
