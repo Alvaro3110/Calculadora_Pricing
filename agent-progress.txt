@@ -13,7 +13,7 @@
 - Próxima feature: FEAT-01
 ==========================================================
 
-=== [2026-11-21 02:32:00] | COMMIT: 2ccbb70 | FEATURE: FEAT-01 ===
+=== [2026-11-21 02:32:00] | COMMIT: d7c8de5 | FEATURE: FEAT-01 ===
 - O que foi implementado:
   * Extrator determinístico scripts/extract-excel-oracle.mjs utilizando SheetJS (xlsx) em Node.js puro.
   * Leitura e extração de 101 ratings (0 a 9.3) com curvas de PD IFRS9, Econômica e RWA.
@@ -27,5 +27,24 @@
   * feature_list.json
   * evolucao.md
 - Resultado do Harness: PASS (0 erros de tipagem, 0 violações de arquitetura/shadcn, 0 erros no linter, 8/8 testes vitest)
-- Próxima feature recomendada: FEAT-02 (Utilitários matemáticos de alta precisão em src/engine/math-utils.ts)
+- Próxima feature: FEAT-02
+==========================================================
+
+=== [2026-11-21 02:47:00] | COMMIT: 04d55ce | FEATURE: FEAT-02 ===
+- O que foi implementado:
+  * src/engine/math-utils.ts: implementação pura e sem UI de erf (Taylor + Lentz, precisão 1e-16), normCdf (precisão 1e-16), normInv (Acklam + Halley, erro < 1e-12).
+  * Fórmulas de correlação de Basileia irbCorrelation (0.12 a 0.24) e ajuste de maturidade irbMaturityB.
+  * effectiveMaturity com clamp regulatório [1, 5] anos.
+  * Solvers numéricos Newton-Raphson para IRR e XIRR.
+  * Conversão de taxas anualToMonthly e monthlyToAnnual usando decimal.js.
+  * SA-CCR supervisory duration e horizon.
+  * 58 testes unitários rigorosos em tests/harness/math-utils.test.ts.
+  * feature_list.json atualizado marcando FEAT-02 com "passes": true.
+- Arquivos criados/alterados:
+  * src/engine/math-utils.ts
+  * tests/harness/math-utils.test.ts
+  * feature_list.json
+  * evolucao.md
+- Resultado do Harness: PASS (66 testes passando, 0 erros no tsc, 0 violações arquiteturais, 0 avisos no lint)
+- Próxima feature recomendada: FEAT-03 (Motor de cronograma financeiro mensal em src/engine/schedule.ts)
 ==========================================================

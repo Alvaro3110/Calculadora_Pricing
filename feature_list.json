@@ -19,7 +19,7 @@
       "Inversa normal validada com precisão < 1e-9 contra valores de referência de Basileia",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-03",

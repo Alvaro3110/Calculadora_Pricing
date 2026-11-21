@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 e FEAT-02 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -124,5 +124,23 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 6. Próximo Passo
-* Implementar **FEAT-02**: Utilitários matemáticos de alta precisão (`src/engine/math-utils.ts`: Normal Acumulada, Acklam Inverse Normal, IRR/XIRR com `decimal.js`).
+## 6. FEAT-02: Utilitários Matemáticos de Alta Precisão Concluída
+
+1. **Implementação de Alta Precisão (`src/engine/math-utils.ts`):**
+   * Motor 100% puro em TypeScript, isolado de UI e sem imports de React/Next (validado pelo sensor de arquitetura).
+   * **Função Erf e CDF Normal ($\Phi(x)$):** Expansão de Taylor para $|x| \le 3.5$ e frações contínuas de Lentz para $|x| > 3.5$, garantindo precisão de máquina ($\epsilon \sim 10^{-16}$) em todo o domínio de números de ponto flutuante.
+   * **Inversa Normal ($\Phi^{-1}(p)$):** Algoritmo racional de Peter Acklam refinado por passo cúbico de Halley, atingindo erro $< 10^{-12}$ em relação aos quantis de Basileia ($\Phi^{-1}(0.999) \approx 3.090232306$).
+   * **Correlação IRB Basileia ($R$):** $R(\text{PD}) \in [0.12, 0.24]$ monotonicamente decrescente.
+   * **Ajuste de Maturidade Basileia ($b$):** $b(\text{PD}) = [0.11852 - 0.05478 \cdot \ln(\text{PD})]^2$.
+   * **Maturidade Efetiva ($M_t$):** Clamped em $[1, 5]$ anos.
+   * **IRR e XIRR:** Solvers de Newton-Raphson com convergência robusta para fluxos de caixa periódicos e datas arbitrárias.
+   * **Conversões de Taxas:** Composição de taxas ano/mês usando precisão arbitrária com `decimal.js`.
+   * **SA-CCR:** Duration e Horizon regulatórios de derivativos.
+2. **Validação nos Sensores:**
+   * Criada suíte completa em `tests/harness/math-utils.test.ts` com 58 testes unitários cobrindo simetria, roundtrips ($\Phi(\Phi^{-1}(p)) \approx p$), limites regulatórios e fluxos de caixa.
+   * `npm run harness` executou com 66 testes passando (100% verde), 0 erros de tipagem estrita, 0 avisos no linter e 0 violações arquiteturais.
+
+---
+
+## 7. Próximo Passo
+* Implementar **FEAT-03**: Motor de cronograma financeiro mensal em `src/engine/schedule.ts` (1 a 180 meses, carência e sistemas de amortização Bullet, Mensal, Bimestral, Trimestral, Semestral, Anual e Irregular com conservação de principal).
