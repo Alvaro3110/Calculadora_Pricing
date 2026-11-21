@@ -42,7 +42,7 @@
       "Suporta substituição de PD/LGD por garantia pessoal",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-05",

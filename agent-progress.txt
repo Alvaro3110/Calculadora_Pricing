@@ -66,3 +66,19 @@
 - Resultado do Harness: PASS (85/85 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
 - Próxima feature recomendada: FEAT-04 (EAD Crédito/SA-CCR Derivativos e Mitigação de Garantias em src/engine/risk-and-capital.ts)
 ==========================================================
+
+=== [2026-11-21 03:08:00] | COMMIT: 3fefd34 | FEATURE: FEAT-04 ===
+- O que foi implementado:
+  * src/engine/risk-and-capital.ts: motor puro de EAD Crédito, EAD Derivativos SA-CCR (1.4 * (RC + AddOn)), Mitigação de Garantias Financeiras com descasamento cambial (+11.31%) e Garantia Pessoal com substituição de PD/LGD.
+  * Todos os haircuts, fatores supervisórios SA-CCR e constantes lidos diretamente de src/data/oracle-tables.json.
+  * 15 testes unitários em tests/harness/risk-and-capital.test.ts cobrindo todas as 5 classes de derivativos, descasamento cambial, monotonicidade e tranches de garantia pessoal.
+  * feature_list.json atualizado marcando FEAT-04 com "passes": true.
+- Arquivos criados/alterados:
+  * src/engine/risk-and-capital.ts
+  * tests/harness/risk-and-capital.test.ts
+  * feature_list.json
+  * evolucao.md
+  * agent-progress.txt
+- Resultado do Harness: PASS (100/100 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
+- Próxima feature recomendada: FEAT-05 (Cálculo de RWA Regulatório IRB/STD/Leasing e RWA Operacional)
+==========================================================

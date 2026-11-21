@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01, FEAT-02 e FEAT-03 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-04 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -157,5 +157,18 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 8. Próximo Passo
-* Implementar **FEAT-04**: Cálculo de EAD (Crédito e SA-CCR Derivativos) e mitigação de garantias (financeiras com descasamento cambial $+11.31\%$ e pessoais com substituição de PD/LGD) em `src/engine/risk-and-capital.ts`.
+## 8. FEAT-04: EAD (Crédito e SA-CCR Derivativos) e Mitigação de Garantias Concluída
+
+1. **Implementação Pura com Dados do Oracle (`src/engine/risk-and-capital.ts`):**
+   * **EAD de Crédito (`calculateCreditEAD`):** $\text{EAD}_{\text{Cred}, t} = \text{SaldoIni}_t \times \text{CCF} + \text{LimiteNaoUtilizado}_t \times \text{CCF}_{\text{limite}}$, aplicando automaticamente $\text{CCF}_{\text{limite}} = 0\%$ para linhas *revolving* de *Large Corporate*.
+   * **EAD de Derivativos — SA-CCR (`calculateDerivativeEAD`):** $\text{EAD}_{\text{Deriv}, t} = 1.4 \times (\text{RC}_t + \text{AddOn}_t)$ com $\text{AddOn}_t = \text{SF} \times \text{Duration}_t \times \text{Horizon}_t \times \text{Notional}_t$ para todas as 5 classes supervisórias lidas do Oracle (`Juros` $0.5\%$, `Câmbio` $4.0\%$, `Commodities` $18.0\%$, `Outros` $20.0\%$, `Ações` $32.0\%$) e regras de $\text{RC}$ (`REC` $35.5\%$, `FULL` $100\%$, ou `replacementCost` explícito).
+   * **Garantias Financeiras com Descasamento Cambial (`calculateFinancialGuaranteeMitigation`):** Lookup direto de haircuts em `oracle-tables.json`, acréscimo automático de $+11.31\%$ (`currency_mismatch_haircut`) quando $\text{Moeda}_{\text{garantia}} \neq \text{Moeda}_{\text{operação}}$, cálculo de valor efetivo e LGD mitigada com piso $0$ e garantia de monotonicidade.
+   * **Garantia Pessoal — Substituição (`applyPersonalGuaranteeSubstitution`):** Substitui $\text{PD}$ e $\text{LGD}$ da parcela garantida apenas quando $\text{PD}_{\text{garantidor}} < \text{PD}_{\text{tomador}}$, emitindo tranches (`covered` e `uncovered`) com conservação exata do EAD.
+2. **Validação nos Sensores:**
+   * Criada suíte de 15 testes em `tests/harness/risk-and-capital.test.ts`.
+   * `npm run harness` executou com **100/100 testes passando** (5 arquivos), 0 erros de tipagem, 0 violações de arquitetura e 0 avisos no linter.
+
+---
+
+## 9. Próximo Passo
+* Implementar **FEAT-05**: Cálculo de RWA Regulatório (`IRB`, `STD`, `Leasing`) e `RWA Operacional` em `src/engine/risk-and-capital.ts` (correlação $R$ com ajuste SME, maturidade efetiva $M_t \in [1, 5]$, Fator Pymes e zeragem de RWA Operacional para derivativos puros).
