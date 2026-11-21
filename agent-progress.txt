@@ -114,3 +114,20 @@
 - Resultado do Harness: PASS (140/140 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
 - Próxima feature recomendada: FEAT-07 (Invariantes Contábeis e Cenários Golden Master)
 ==========================================================
+
+=== [2026-11-21 03:32:00] | COMMIT: feat-07 | FEATURE: FEAT-07 ===
+- O que foi implementado:
+  * src/engine/calculator.ts: orquestrador puro calculateOperation(input) e calculatePortfolio(operations) integrando cronograma, EAD (crédito/SA-CCR/leasing), mitigação financeira/pessoal, RWA (IRB/STD/Leasing/Op) e DRE/indicadores.
+  * tests/harness/invariants.test.ts: 53 testes validando todos os invariantes contábeis e limites regulatórios de Basileia (ε = 1e-6) em 13 cenários.
+  * tests/harness/golden-cases.test.ts: 11 testes validando os 3 casos Golden Master do Oracle e validação cruzada fechada (< 1e-6) ponta a ponta.
+  * feature_list.json atualizado marcando FEAT-07 com "passes": true.
+- Arquivos criados/alterados:
+  * src/engine/calculator.ts
+  * tests/harness/invariants.test.ts
+  * tests/harness/golden-cases.test.ts
+  * feature_list.json
+  * evolucao.md
+  * agent-progress.txt
+- Resultado do Harness: PASS (204/204 testes passando em 9 arquivos, 0 erros tsc/arch/eslint)
+- Próxima feature: FEAT-08
+==========================================================

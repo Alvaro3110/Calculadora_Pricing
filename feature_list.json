@@ -75,7 +75,7 @@
       "Validação cruzada com tolerância < 1e-6",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-08",

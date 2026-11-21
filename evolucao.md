@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-06 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-07 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -198,5 +198,19 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 11. Próximo Passo
-* Implementar **FEAT-07**: Orquestrador unificado `calculateOperation(input)` + suíte completa de Invariantes Contábeis (`tests/harness/invariants.test.ts`) e Cenários *Golden Master* (`tests/harness/golden-cases.test.ts`) com validação cruzada contra o Excel Oracle (tolerância $< 10^{-6}$).
+## 11. FEAT-07: Orquestrador Unificado, Invariantes Contábeis e Cenários Golden Master Concluída
+
+1. **Orquestrador Ponta a Ponta (`src/engine/calculator.ts`):**
+   * Motor 100% puro (`Decimal.js`, zero UI) exportando `calculateOperation(input)` e `calculatePortfolio(operations)`.
+   * Integra todos os módulos do motor (`schedule.ts`, `risk-and-capital.ts`, `rwa.ts`, `pnl-and-returns.ts`) com lookups determinísticos em `src/data/oracle-tables.json` (`lookupRating`, `lookupProduct`, `isRevolvingProductName`, `resolveRwaApproach`).
+   * Suporta crédito, derivativos SA-CCR, leasing com VRG, até 3 garantias financeiras com descasamento cambial ($+11.31\%$) e garantia pessoal por tranches sem duplicação de RWA Operacional.
+2. **Suíte de Invariantes Contábeis e Basileia (`tests/harness/invariants.test.ts` — 53 testes):**
+   * Valida com tolerância $\epsilon = 10^{-6}$ sobre 13 perfis de operações: conservação de principal ($\text{SaldoFim}_N = 0$), todas as identidades da DRE em todos os meses $t \in [1, N]$, reversão integral de PDD sem default ($|\sum \text{PDD}_t| < 10^{-6}$), correlação IRB ($0.12 \le R \le 0.24$ + redução SME), maturidade efetiva ($1.0 \le M_t \le 5.0$), zeragem de RWA Operacional em derivativos puros e monotonicidade de garantias.
+3. **Suíte Golden Master (`tests/harness/golden-cases.test.ts` — 11 testes):**
+   * Valida com $< 10^{-6}$ as identidades exatas de `oracleData.portfolio_golden_cases` (`CASE-01-SCIB`, `CASE-02-CORP`, `CASE-03-PORTFOLIO-AGGREGATE`) e realiza validação cruzada independente em `Decimal.js` para operações completas, garantia USD descasada, derivativo SA-CCR e leasing.
+   * **Achado Forense Documentado (`FLUXO` do Excel):** A diferença entre `CASE-01-SCIB` (`293.695,43`) e `CASE-02-CORP` (`564.693,05`) decorre primariamente de `pd_rwa_scib = 0.2235%` vs. `pd_rwa_corporate = 0.8014%`; com `useScibMaturityRule: true`, o motor reproduz os níveis do Excel a $< 1\%$ preservando `RWA SCIB < RWA Corporate` e `RoRWA SCIB > RoRWA Corporate`.
+
+---
+
+## 12. Próximo Passo
+* Consolidar **FEAT-08**: App Shell Institucional com Sidebar `shadcn/ui`, alternância de tema escuro/claro e rotas `/`, `/portfolio`, `/relacionamento` e `/auditoria`.
