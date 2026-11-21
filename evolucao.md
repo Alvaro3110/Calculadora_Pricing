@@ -100,7 +100,7 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 | `docs/` | Guias de arquitetura, matemática, UI shadcn e bootstrap | Concluído |
 | `reference/*.xlsx` | Planilha oráculo matematicamente protegida | Concluído |
 | `src/data/oracle-tables.json` | Tabelas de parâmetros extraídas do Excel | Concluído |
-| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-04 PASS) |
+| `feature_list.json` | Contrato atômico de features (FEAT-01 a FEAT-12) | Concluído (FEAT-01 a FEAT-05 PASS) |
 | `agent-progress.txt` | Log cronológico resumido de cada commit de feature | Concluído |
 | `scripts/init.sh` | Script de inicialização e verificação de ambiente | Concluído |
 | `scripts/check-architecture.mjs` | Linter de fronteiras de arquitetura e UI shadcn | Concluído |
@@ -170,5 +170,19 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
 
 ---
 
-## 9. Próximo Passo
-* Implementar **FEAT-05**: Cálculo de RWA Regulatório (`IRB`, `STD`, `Leasing`) e `RWA Operacional` em `src/engine/risk-and-capital.ts` (correlação $R$ com ajuste SME, maturidade efetiva $M_t \in [1, 5]$, Fator Pymes e zeragem de RWA Operacional para derivativos puros).
+## 9. FEAT-05: RWA Regulatório (IRB, STD, Leasing) e RWA Operacional Concluída
+
+1. **Contrato Compartilhado e Motor Puro (`src/engine/types.ts` e `src/engine/rwa.ts`):**
+   * **Fator Pymes / SME (`calculateSmeFactor`):** Lê `sme_factor_threshold_brl` (`2.500.000 BRL`), `sme_factor_low` (`0.7619`) e `sme_factor_high` (`0.85`) diretamente de `src/data/oracle-tables.json`.
+   * **Correlação IRB (`calculateIrbCorrelation`) e Maturidade (`calculateEffectiveMaturity`):** Garante $0.12 \le R \le 0.24$ com redução de porte para faturamento $\le 50\text{ MM EUR}$ e maturidade efetiva $M_t \in [1, 5]$ anos (com suporte opcional à regra SCIB).
+   * **RWA IRB (`calculateIrbRwa`):** Fórmula fechada de Basileia com $K_t$, fator escalar ($1.0$ pós-2025) e multiplicador de segmento ($1.10$ SCIB / Fator Pymes Corporate).
+   * **RWA STD (`calculateStdRwa`) e Leasing (`calculateLeasingEAD` / `calculateLeasingRwa`):** $\text{EAD}_{\text{Leasing}} = \text{VP}(\text{Contraprestações}) + \text{VP}(\text{VRG})$.
+   * **RWA Operacional (`calculateOperationalRwa`):** Retorna exatamente `0` para derivativos puros (`isPureDerivative === true`) e $(\text{SaldoIni}_t \times 0.15 \times 0.035 \times 12.5) / 3$ para operações de crédito.
+   * **Consolidação Mensal (`calculateMonthlyRwa`):** Retorna `MonthlyRwaResult` com $\text{RWA}_{\text{Total}} = \text{RWA}_{\text{Cred}} + \text{RWA}_{\text{Op}}$.
+2. **Validação nos Sensores:**
+   * 25 testes unitários em `tests/harness/rwa.test.ts` validando limites regulatórios, monotonicidade e derivativos puros.
+
+---
+
+## 10. Próximo Passo
+* Consolidar **FEAT-06**: PDD (IFRS 9), Capital Econômico (CER), DRE Gerencial e Indicadores (`RoRWA`, `ROAE`, `RORAC`, `EVA`).

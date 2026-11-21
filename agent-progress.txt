@@ -82,3 +82,20 @@
 - Resultado do Harness: PASS (100/100 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
 - Próxima feature recomendada: FEAT-05 (Cálculo de RWA Regulatório IRB/STD/Leasing e RWA Operacional)
 ==========================================================
+
+=== [2026-11-21 03:16:00] | COMMIT: feat-05 | FEATURE: FEAT-05 ===
+- O que foi implementado:
+  * src/engine/types.ts: contratos TypeScript compartilhados do motor puro (MonthlyRwaResult, MonthlyPnlInput, MonthlyPnlResult, OperationReturnsSummary).
+  * src/engine/rwa.ts: motor puro de RWA IRB (correlação R com ajuste SME, maturidade M in [1,5], Fator Pymes), STD, Leasing (VP contraprestações + VP VRG) e RWA Operacional (0 para derivativos puros).
+  * 25 testes unitários em tests/harness/rwa.test.ts.
+  * feature_list.json atualizado marcando FEAT-05 com "passes": true.
+- Arquivos criados/alterados:
+  * src/engine/types.ts
+  * src/engine/rwa.ts
+  * tests/harness/rwa.test.ts
+  * feature_list.json
+  * evolucao.md
+  * agent-progress.txt
+- Resultado do Harness: PASS (140/140 testes passando, 0 erros tsc, 0 violações arch-lint, 0 avisos eslint)
+- Próxima feature: FEAT-06
+==========================================================
