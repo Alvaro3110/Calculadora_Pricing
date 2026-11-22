@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcRent Corporate — Corporate &amp; SCIB | Bradesco Atacado – IPC</title>
+  <style>
+    :root {
+      --brad-red: #CC092F;
+      --brad-bright: #E5173F;
+      --brad-magenta: #B81570;
+      --brad-wine: #580416;
+      --brad-gradient: linear-gradient(135deg, #E5173F 0%, #CC092F 48%, #B81570 100%);
+      --bg-dark: #0D1017;
+      --bg-card: #151A24;
+      --bg-card-2: #1C2331;
+      --border: rgba(255, 255, 255, 0.1);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --blue: #3B82F6;
+      --indigo: #818CF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Logos Bradesco */
+    .brad-logo {
+      display: block;
+      width: auto;
+      flex-shrink: 0;
+    }
+
+    .brad-logo-topbar {
+      height: 20px;
+      color: var(--brad-bright);
+    }
+
+    .brad-badge-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--brad-gradient);
+      box-shadow: 0 10px 28px rgba(204, 9, 47, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .brad-logo-hero {
+      height: 26px;
+      color: #FFFFFF;
+    }
+
+    .brad-badge-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .brad-badge-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      background: rgba(13, 16, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-divider {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-sub {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: 1px solid rgba(229, 23, 63, 0.45);
+      background: rgba(204, 9, 47, 0.16);
+      color: #FDA4AF;
+      white-space: nowrap;
+    }
+
+    .pill-green {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+    }
+
+    .pill-amber {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+    }
+
+    .pill-blue {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.14);
+      color: #93C5FD;
+    }
+
+    .pill-indigo {
+      border-color: rgba(129, 140, 248, 0.45);
+      background: rgba(129, 140, 248, 0.14);
+      color: #C7D2FE;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 54px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 60;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--brad-gradient);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 10%;
+    }
+
+    /* Deck & Slides */
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 57px 0 58px 0;
+      padding: 24px 52px 20px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px);
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.prev {
+      transform: translateX(-36px);
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--brad-bright);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 3.8vw, 46px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: clamp(22px, 2.35vw, 30px);
+      line-height: 1.15;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 7px;
+    }
+
+    .subtitle {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 900px;
+      margin-bottom: 18px;
+    }
+
+    /* Hero Cover */
+    .cover {
+      background:
+        radial-gradient(circle at 82% 20%, rgba(229, 23, 63, 0.28), transparent 44%),
+        radial-gradient(circle at 74% 72%, rgba(184, 21, 112, 0.24), transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(88, 4, 22, 0.38), transparent 45%),
+        var(--bg-dark);
+    }
+
+    .cover-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 0.88fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .cover-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2-chart {
+      display: grid;
+      grid-template-columns: 1.28fr 0.72fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-red {
+      border-color: rgba(204, 9, 47, 0.5);
+      background: linear-gradient(155deg, rgba(229, 23, 63, 0.14), rgba(184, 21, 112, 0.08) 45%, var(--bg-card) 80%);
+    }
+
+    .card-green {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.12), var(--bg-card) 68%);
+    }
+
+    .card-amber {
+      border-color: rgba(245, 158, 11, 0.42);
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.11), var(--bg-card) 68%);
+    }
+
+    .card-blue {
+      border-color: rgba(59, 130, 246, 0.42);
+      background: linear-gradient(160deg, rgba(59, 130, 246, 0.11), var(--bg-card) 68%);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-val {
+      font-size: clamp(22px, 2.2vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12.2px;
+      color: var(--text-muted);
+      line-height: 1.44;
+    }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .list li {
+      font-size: 13px;
+      line-height: 1.44;
+      color: #E2E8F0;
+      padding-left: 15px;
+      position: relative;
+    }
+
+    .list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brad-bright);
+    }
+
+    .list-green li::before { background: var(--emerald); }
+    .list-blue li::before { background: var(--blue); }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+
+    th, td {
+      padding: 8px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    td.num, th.num {
+      text-align: right;
+    }
+
+    /* Charts */
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Insight Banner */
+    .insight-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.09);
+      font-size: 13px;
+      line-height: 1.48;
+      color: #E2E8F0;
+    }
+
+    .insight-box strong {
+      color: #6EE7B7;
+    }
+
+    /* Mockup Terminal */
+    .terminal-mock {
+      background: #0B0E14;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      background: #141923;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .dots span:first-child { background: var(--brad-bright); }
+    .dots span:nth-child(2) { background: var(--amber); }
+    .dots span:nth-child(3) { background: var(--emerald); }
+
+    .mock-body {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .mock-panel {
+      background: #121722;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+    }
+
+    .code-box {
+      background: linear-gradient(90deg, rgba(229, 23, 63, 0.16), rgba(184, 21, 112, 0.14) 55%, #090C12);
+      border: 1px solid rgba(229, 23, 63, 0.45);
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    /* Bottom Controls */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      background: rgba(13, 16, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-2);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brad-gradient);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .slide-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dot-btn.active {
+      width: 24px;
+      background: var(--brad-gradient);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .slide { padding: 18px 20px; }
+      .cover-grid, .grid-2, .grid-2-chart, .grid-3, .grid-4, .mock-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Institucional com Logo Oficial Bradesco -->
+  <header class="topbar">
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123 23.1" class="brad-logo brad-logo-topbar" aria-label="Bradesco">
+        <path d="M34.6,9.8a6.2,6.2,0,0,0-2.6.6V4.1a11.8,11.8,0,0,0-2.9,1.6A1.6,1.6,0,0,0,28.5,7V22.4a13.9,13.9,0,0,0,4.6.7c4.6,0,7.2-2.8,7.2-6.8S38.5,9.8,34.6,9.8ZM33.3,20.3a3.2,3.2,0,0,1-1.3-.2v-7a5.4,5.4,0,0,1,2-.4c1.8,0,2.7,1.2,2.7,3.5S35.6,20.3,33.3,20.3ZM11.6,16.4l-1.4.8c-.2.1-.2.2-.2.4v5.1c0,.2.1.3.2.3h1.4V16.4ZM49.2,9.9a4.2,4.2,0,0,0-3.5,1.8,12.4,12.4,0,0,0-.4-1.6l-1.4-.2-1.4.2V22.8a4.4,4.4,0,0,0,1.7.2l1.8-.2V16.6c0-2.5,1.3-3.8,3-3.8h1.2a8.8,8.8,0,0,0,0-2.8Zm-35,5-1.8,1h-.1v6.9h2a.4.4,0,0,0,.4-.4V15.2A.3.3,0,0,0,14.2,14.9Zm-2.8-10A22.5,22.5,0,0,0,7,5.3a8.2,8.2,0,0,1,6.6-3.2A9,9,0,0,1,19,3.9c.2.2.4.3.6.1a.4.4,0,0,0,0-.6A9.3,9.3,0,0,0,12.2,0,9.5,9.5,0,0,0,3.5,6.1L.3,7.4q-.4.3-.3.6a.4.4,0,0,0,.6.2,18.3,18.3,0,0,1,2.5-.6A6.1,6.1,0,0,0,3,9a9.3,9.3,0,0,0,4.3,8c.2.1.5.1.6-.1s.1-.4-.1-.6a7.9,7.9,0,0,1-2.6-6,6.4,6.4,0,0,1,.7-3.1L8.7,7c6.8,0,12.6,2.3,12.6,5.2s-1.9,3-4.2,4c-.5.2-.5.4-.5.6s.3.3.6.2c4-1.2,6.9-3.4,6.9-5.9S18.5,4.9,11.4,4.9ZM71.3,7v3l-1.8-.2c-3.9,0-6.5,2.6-6.5,6.8s2.5,6.5,6.5,6.5a15.1,15.1,0,0,0,5.3-.8V4.1a11.8,11.8,0,0,0-2.9,1.6A1.4,1.4,0,0,0,71.3,7Zm0,13.1a4.1,4.1,0,0,1-1.5.2c-2.3,0-3.2-1.5-3.2-3.7s.9-4,3.2-4l1.5.2Zm35.8.2c-1.7,0-2.9-1.4-2.9-3.8s1-3.8,2.9-3.8a5.9,5.9,0,0,1,2.3.4,6,6,0,0,1,1.2-2.4,7.5,7.5,0,0,0-3.9-.9c-3.9,0-6.1,2.7-6.1,6.7s2.3,6.6,6.2,6.6a8,8,0,0,0,3.9-.8,9.7,9.7,0,0,1-1.4-2.5A4.7,4.7,0,0,1,107.1,20.3ZM55.7,9.8a15.3,15.3,0,0,0-3.8.4,6.6,6.6,0,0,0,0,2.8,10.6,10.6,0,0,1,3.2-.4c1.8,0,2.7.7,2.7,2.2V15l-1.7-.2c-2.9,0-5.5,1.1-5.5,4s2.3,4.3,5.7,4.3a19.9,19.9,0,0,0,4.8-.7V15.1C61.1,11.6,59.2,9.9,55.7,9.8Zm2.1,10.5H56.3c-1.6,0-2.5-.5-2.5-1.6s.9-1.6,2.5-1.6h1.5ZM116.9,9.8c-3.9,0-6.1,2.7-6.1,6.7s2.3,6.6,6.1,6.6,6.1-2.6,6.1-6.6S120.8,9.8,116.9,9.8Zm0,10.5c-2,0-2.5-1.6-2.5-3.8s.5-3.9,2.5-3.9,2.6,1.6,2.6,3.9S118.8,20.3,116.9,20.3ZM82.8,9.8c-3.7,0-6,2.5-6,6.7s2.4,6.6,6.6,6.6a9.9,9.9,0,0,0,4-.7,6.2,6.2,0,0,0,0-2.7,11.8,11.8,0,0,1-3.6.6c-2,0-3.3-.8-3.6-2.8h7.9a9.9,9.9,0,0,0,.2-1.8C88.3,11.9,86.1,9.8,82.8,9.8Zm-2.6,5.1a2.5,2.5,0,0,1,2.6-2.4c1.6,0,2.2,1,2.2,2.4Zm16.1.4-1.5-.6c-.8-.4-1.2-.6-1.2-1.2s.7-1,1.6-1a11,11,0,0,1,3.3.6,5.7,5.7,0,0,0,0-2.6,8.3,8.3,0,0,0-3.8-.7C92,9.8,90,11.2,90,13.4s.8,3,3.2,4l1.1.4c1,.4,1.3.7,1.3,1.4s-1,1.1-1.8,1.1a9.9,9.9,0,0,1-3.8-.7,4.2,4.2,0,0,0,0,2.7,9.4,9.4,0,0,0,4.3.8c2.7,0,4.9-1.4,4.9-3.9S98.3,16.1,96.3,15.3Z" fill="currentColor"/>
+      </svg>
+      <span class="brand-divider">|</span>
+      <span class="brand-sub">Atacado – IPC · Corporate &amp; SCIB</span>
+    </div>
+    <div class="top-meta">
+      <span class="pill">Pricing &amp; Rentabilidade · Faria Lima</span>
+      <span id="counter" class="tabular">01 / 10</span>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div id="progress" class="progress-fill"></div>
+  </div>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1: CAPA EXECUTIVA -->
+    <section class="slide cover active">
+      <div class="cover-grid">
+        <div>
+          <div class="brad-badge-hero">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123 23.1" class="brad-logo brad-logo-hero" aria-label="Bradesco">
+              <path d="M34.6,9.8a6.2,6.2,0,0,0-2.6.6V4.1a11.8,11.8,0,0,0-2.9,1.6A1.6,1.6,0,0,0,28.5,7V22.4a13.9,13.9,0,0,0,4.6.7c4.6,0,7.2-2.8,7.2-6.8S38.5,9.8,34.6,9.8ZM33.3,20.3a3.2,3.2,0,0,1-1.3-.2v-7a5.4,5.4,0,0,1,2-.4c1.8,0,2.7,1.2,2.7,3.5S35.6,20.3,33.3,20.3ZM11.6,16.4l-1.4.8c-.2.1-.2.2-.2.4v5.1c0,.2.1.3.2.3h1.4V16.4ZM49.2,9.9a4.2,4.2,0,0,0-3.5,1.8,12.4,12.4,0,0,0-.4-1.6l-1.4-.2-1.4.2V22.8a4.4,4.4,0,0,0,1.7.2l1.8-.2V16.6c0-2.5,1.3-3.8,3-3.8h1.2a8.8,8.8,0,0,0,0-2.8Zm-35,5-1.8,1h-.1v6.9h2a.4.4,0,0,0,.4-.4V15.2A.3.3,0,0,0,14.2,14.9Zm-2.8-10A22.5,22.5,0,0,0,7,5.3a8.2,8.2,0,0,1,6.6-3.2A9,9,0,0,1,19,3.9c.2.2.4.3.6.1a.4.4,0,0,0,0-.6A9.3,9.3,0,0,0,12.2,0,9.5,9.5,0,0,0,3.5,6.1L.3,7.4q-.4.3-.3.6a.4.4,0,0,0,.6.2,18.3,18.3,0,0,1,2.5-.6A6.1,6.1,0,0,0,3,9a9.3,9.3,0,0,0,4.3,8c.2.1.5.1.6-.1s.1-.4-.1-.6a7.9,7.9,0,0,1-2.6-6,6.4,6.4,0,0,1,.7-3.1L8.7,7c6.8,0,12.6,2.3,12.6,5.2s-1.9,3-4.2,4c-.5.2-.5.4-.5.6s.3.3.6.2c4-1.2,6.9-3.4,6.9-5.9S18.5,4.9,11.4,4.9ZM71.3,7v3l-1.8-.2c-3.9,0-6.5,2.6-6.5,6.8s2.5,6.5,6.5,6.5a15.1,15.1,0,0,0,5.3-.8V4.1a11.8,11.8,0,0,0-2.9,1.6A1.4,1.4,0,0,0,71.3,7Zm0,13.1a4.1,4.1,0,0,1-1.5.2c-2.3,0-3.2-1.5-3.2-3.7s.9-4,3.2-4l1.5.2Zm35.8.2c-1.7,0-2.9-1.4-2.9-3.8s1-3.8,2.9-3.8a5.9,5.9,0,0,1,2.3.4,6,6,0,0,1,1.2-2.4,7.5,7.5,0,0,0-3.9-.9c-3.9,0-6.1,2.7-6.1,6.7s2.3,6.6,6.2,6.6a8,8,0,0,0,3.9-.8,9.7,9.7,0,0,1-1.4-2.5A4.7,4.7,0,0,1,107.1,20.3ZM55.7,9.8a15.3,15.3,0,0,0-3.8.4,6.6,6.6,0,0,0,0,2.8,10.6,10.6,0,0,1,3.2-.4c1.8,0,2.7.7,2.7,2.2V15l-1.7-.2c-2.9,0-5.5,1.1-5.5,4s2.3,4.3,5.7,4.3a19.9,19.9,0,0,0,4.8-.7V15.1C61.1,11.6,59.2,9.9,55.7,9.8Zm2.1,10.5H56.3c-1.6,0-2.5-.5-2.5-1.6s.9-1.6,2.5-1.6h1.5ZM116.9,9.8c-3.9,0-6.1,2.7-6.1,6.7s2.3,6.6,6.1,6.6,6.1-2.6,6.1-6.6S120.8,9.8,116.9,9.8Zm0,10.5c-2,0-2.5-1.6-2.5-3.8s.5-3.9,2.5-3.9,2.6,1.6,2.6,3.9S118.8,20.3,116.9,20.3ZM82.8,9.8c-3.7,0-6,2.5-6,6.7s2.4,6.6,6.6,6.6a9.9,9.9,0,0,0,4-.7,6.2,6.2,0,0,0,0-2.7,11.8,11.8,0,0,1-3.6.6c-2,0-3.3-.8-3.6-2.8h7.9a9.9,9.9,0,0,0,.2-1.8C88.3,11.9,86.1,9.8,82.8,9.8Zm-2.6,5.1a2.5,2.5,0,0,1,2.6-2.4c1.6,0,2.2,1,2.2,2.4Zm16.1.4-1.5-.6c-.8-.4-1.2-.6-1.2-1.2s.7-1,1.6-1a11,11,0,0,1,3.3.6,5.7,5.7,0,0,0,0-2.6,8.3,8.3,0,0,0-3.8-.7C92,9.8,90,11.2,90,13.4s.8,3,3.2,4l1.1.4c1,.4,1.3.7,1.3,1.4s-1,1.1-1.8,1.1a9.9,9.9,0,0,1-3.8-.7,4.2,4.2,0,0,0,0,2.7,9.4,9.4,0,0,0,4.3.8c2.7,0,4.9-1.4,4.9-3.9S98.3,16.1,96.3,15.3Z" fill="currentColor"/>
+            </svg>
+            <span class="brad-badge-sep"></span>
+            <span class="brad-badge-tag">Atacado – IPC · Corporate &amp; SCIB</span>
+          </div>
+          <div class="eyebrow">Pricing &amp; Rentabilidade · Analista Inteligência Comercial SR</div>
+          <h1>CalcRent Corporate<br /><span style="color: var(--brad-bright);">Decisão Comercial &amp; Rentabilidade para Corporate e SCIB</span></h1>
+          <p class="subtitle">
+            Plataforma desenhada para transformar precificação no Atacado em alavanca de confiança e criação de valor:
+            combinando matemática financeira de precisão, leitura executiva de colaterais e portfólio, e orquestração
+            de agentes de IA com governança auditável.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <span class="pill">Foco 100% Corporate &amp; SCIB</span>
+            <span class="pill pill-blue">Basileia IRB · SA-CCR · IFRS 9</span>
+            <span class="pill pill-green">Agentes de IA com Guardrails</span>
+          </div>
+        </div>
+        <div class="cover-stats">
+          <div class="card card-red">
+            <div class="card-title">Hurdle de Capital</div>
+            <div class="kpi-val tabular">14,70%</div>
+            <div class="kpi-sub">CoE anual de referência · Breakeven de criação de valor em RoRWA ≥ 2,20%</div>
+          </div>
+          <div class="card">
+            <div class="card-title">2 Segmentos Core</div>
+            <div class="kpi-val tabular" style="color: var(--brad-bright);">Corp &amp; SCIB</div>
+            <div class="kpi-sub">Corporate (COI 12,74% · Pymes) e SCIB (COI 25,33% · Large Corp &amp; SA-CCR)</div>
+          </div>
+          <div class="card">
+            <div class="card-title">4 Módulos</div>
+            <div class="kpi-val tabular" style="color: var(--blue);">End-to-End</div>
+            <div class="kpi-sub">Simulador Individual, Portfólio, Visão Relacionamento e Auditoria</div>
+          </div>
+          <div class="card card-green">
+            <div class="card-title">Governança</div>
+            <div class="kpi-val tabular">222 Checks</div>
+            <div class="kpi-sub">Validação contínua (&lt; 10⁻⁶) em invariantes contábeis e casos de referência</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: FIT EXATO COM A CADEIRA -->
+    <section class="slide">
+      <div class="eyebrow">02 · Aderência à Posição — Analista Inteligência Comercial SR</div>
+      <h2>Fit Direto com a Cadeira: Atacado – IPC (Faria Lima)</h2>
+      <p class="subtitle">
+        Cada frente do <strong>CalcRent Corporate</strong> responde diretamente às responsabilidades do dia a dia
+        esperadas na área de Pricing e Rentabilidade do Atacado.
+      </p>
+      <div class="card" style="padding: 8px 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 34%;">Responsabilidade da Posição</th>
+              <th style="width: 48%;">Entrega Comprovada no CalcRent Corporate</th>
+              <th class="num" style="width: 18%;">Pilar de Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Análises financeiras de Corporate e SCIB e interpretação</strong></td>
+              <td>Cálculo completo de RWA (IRB, STD, Leasing, Operacional), PDD IFRS 9, COI, Impostos, BDI, RoRWA, ROAE, RORAC e EVA.</td>
+              <td class="num"><span class="pill pill-green">Rigor Analítico</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. Insights que apoiem decisões e engajem times comerciais</strong></td>
+              <td>Semáforo de aprovação, quantificação exata de alavancas de colateral e Visão Relacionamento em <em>bps</em>.</td>
+              <td class="num"><span class="pill pill-blue">Conversão</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. Desenvolver estratégias e propor funcionalidades aos times</strong></td>
+              <td>Terminal Split-Pane em 1 clique, 5 presets comerciais, fluxo de 1–180m com modal irregular e edição inline de portfólio.</td>
+              <td class="num"><span class="pill pill-amber">Agilidade</span></td>
+            </tr>
+            <tr>
+              <td><strong>4. Apoiar e direcionar estrategicamente prompts e agentes de IA</strong></td>
+              <td>Arquitetura dirigida por orquestração paralela de agentes de IA especializados com guardrails determinísticos.</td>
+              <td class="num"><span class="pill pill-indigo">IA Aplicada</span></td>
+            </tr>
+            <tr>
+              <td><strong>5. Organizar demandas, acompanhar e comunicar resultados</strong></td>
+              <td>Entrega estruturada em 12 módulos auditáveis, gráficos executivos e exportação CSV pronta para Power BI e Comitês.</td>
+              <td class="num"><span class="pill">Senso de Dono</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ARQUITETURA COMERCIAL DE CORPORATE VS SCIB -->
+    <section class="slide">
+      <div class="eyebrow">03 · Dinâmica dos Segmentos — Corporate vs. SCIB</div>
+      <h2>Dois Motores do Atacado com Estruturas de Capital e Custos Distintas</h2>
+      <p class="subtitle">
+        A precificação eficiente no Atacado respeita as particularidades de custo operacional (COI), carga tributária,
+        regras prudenciais de Basileia e mix de produtos de <strong>Corporate</strong> e <strong>SCIB</strong>.
+      </p>
+      <div class="grid-2">
+        <div class="card card-blue">
+          <div class="card-title">Segmento Corporate <span class="pill pill-blue">IRB · 1,0× · Fator Pymes</span></div>
+          <div class="grid-2" style="gap: 10px; margin: 6px 0 12px 0;">
+            <div>
+              <div class="kpi-sub">Cost-to-Income (COI)</div>
+              <div class="kpi-val tabular" style="font-size: 24px; color: #93C5FD;">12,74%</div>
+            </div>
+            <div>
+              <div class="kpi-sub">Alíquota Efetiva (IR/CSLL)</div>
+              <div class="kpi-val tabular" style="font-size: 24px;">33,82%</div>
+            </div>
+          </div>
+          <ul class="list list-blue">
+            <li><strong>Pymes / Médio Porte:</strong> Redutor automático de RWA de <strong>76,19%</strong> (faturamento ≤ R$ 2,5MM) ou <strong>85,00%</strong>, além de ajuste de correlação IRB até 50 MM EUR.</li>
+            <li><strong>Alavanca Comercial Chave:</strong> Estruturas com <strong>garantias financeiras</strong> e fluxo amortizado reduzem dramaticamente o RWA e viabilizam spreads mais competitivos.</li>
+          </ul>
+        </div>
+
+        <div class="card card-red">
+          <div class="card-title">Segmento SCIB <span class="pill">IRB · 1,10× · Large Corporate</span></div>
+          <div class="grid-2" style="gap: 10px; margin: 6px 0 12px 0;">
+            <div>
+              <div class="kpi-sub">Cost-to-Income (COI)</div>
+              <div class="kpi-val tabular" style="font-size: 24px; color: #FCA5A5;">25,33%</div>
+            </div>
+            <div>
+              <div class="kpi-sub">Alíquota Efetiva (IR/CSLL)</div>
+              <div class="kpi-val tabular" style="font-size: 24px;">33,47%</div>
+            </div>
+          </div>
+          <ul class="list">
+            <li><strong>Large Corporate (&gt; 500 MM EUR):</strong> LGD regulatória F-IRB de <strong>40,0%</strong> e <code>CCF = 0%</code> sobre limite não utilizado em linhas <em>revolving</em>.</li>
+            <li><strong>Alavanca Comercial Chave:</strong> Produtos de alto giro de capital (<strong>Comex</strong>, <strong>Derivativos SA-CCR</strong>, <strong>Fianças</strong>) com alta escala e visão integrada de relacionamento.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="insight-box">
+        <strong>Princípio Único de Criação de Valor:</strong> Independentemente do segmento, com Capital Regulatório de <strong>15% do RWA</strong>,
+        uma operação só gera <strong>EVA &gt; 0</strong> quando <strong>ROAE ≥ 14,70%</strong> — o que equivale exatamente a <strong>RoRWA ≥ 2,205% a.a.</strong>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CASO REAL #1 + GRÁFICO SVG 1 -->
+    <section class="slide">
+      <div class="eyebrow">04 · Estudo de Caso Real #1 — Alavanca de Colateral em Corporate</div>
+      <h2>Como Converter um Deal Dilutivo em Rentável Sem Subir 1 bp no Spread</h2>
+      <p class="subtitle">
+        Simulação exata no motor (<strong>Corporate · Comex · R$ 1.000.000 · 12m Bullet · Rating 6.0 · Spread 1,50% a.a.</strong>):
+        comparando o retorno (RoRWA) e consumo de capital (RWA) sob quatro estruturas de garantia.
+      </p>
+      <div class="grid-2-chart">
+        <!-- GRÁFICO SVG 1: Colunas Verticais Comparativas + Linha Meta 2,20% -->
+        <div class="card">
+          <div class="card-title">RoRWA (%) e RWA Médio por Estrutura de Garantia <span class="pill pill-green">Meta ≥ 2,20%</span></div>
+          <svg viewBox="0 0 640 275" class="chart-svg" role="img" aria-label="Gráfico vertical de RoRWA por garantia em Corporate">
+            <!-- Área de plotagem: x=68..612, y=28 (3,5%) .. 210 (0,0%) => h=182px => 52px por 1,0% RoRWA -->
+            <!-- Linhas de Grade Horizontais (0,0% a 3,0%) -->
+            <line x1="68" y1="210" x2="612" y2="210" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
+            <line x1="68" y1="158" x2="612" y2="158" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="68" y1="106" x2="612" y2="106" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="68" y1="54"  x2="612" y2="54"  stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+
+            <!-- Labels Eixo Y -->
+            <text x="58" y="214" fill="#94A3B8" font-size="11" text-anchor="end">0,0%</text>
+            <text x="58" y="162" fill="#94A3B8" font-size="11" text-anchor="end">1,0%</text>
+            <text x="58" y="110" fill="#94A3B8" font-size="11" text-anchor="end">2,0%</text>
+            <text x="58" y="58"  fill="#94A3B8" font-size="11" text-anchor="end">3,0%</text>
+
+            <!-- Coluna 1: Sem Garantia (1,57% => h=81.6px, y=128.4) | cx=136 -->
+            <rect x="98" y="128" width="76" height="82" rx="7" fill="#F59E0B"/>
+            <text x="136" y="120" fill="#FCD34D" font-size="12.5" font-weight="700" text-anchor="middle">1,57% (Âmbar)</text>
+            <text x="136" y="232" fill="#E2E8F0" font-size="12" font-weight="600" text-anchor="middle">Sem Garantia</text>
+            <text x="136" y="248" fill="#94A3B8" font-size="10.5" text-anchor="middle">RWA R$ 611k</text>
+            <text x="136" y="263" fill="#FCD34D" font-size="10" font-weight="600" text-anchor="middle">EVA −R$ 3.057</text>
+
+            <!-- Coluna 2: Tít. Públicos USD (2,51% => h=130.5px, y=79.5) | cx=272 -->
+            <rect x="234" y="80" width="76" height="130" rx="7" fill="#3B82F6"/>
+            <text x="272" y="70" fill="#93C5FD" font-size="12.5" font-weight="700" text-anchor="middle">2,51%</text>
+            <text x="272" y="232" fill="#E2E8F0" font-size="12" font-weight="600" text-anchor="middle">Tít. Públicos USD</text>
+            <text x="272" y="248" fill="#FCD34D" font-size="10.5" text-anchor="middle">FX +11,31% · R$ 366k</text>
+            <text x="272" y="263" fill="#93C5FD" font-size="10" font-weight="600" text-anchor="middle">EVA +R$ 1.611</text>
+
+            <!-- Coluna 3: Tít. Públicos BRL (2,74% => h=142.5px, y=67.5) | cx=408 -->
+            <rect x="370" y="68" width="76" height="142" rx="7" fill="#10B981" fill-opacity="0.82"/>
+            <text x="408" y="58" fill="#6EE7B7" font-size="12.5" font-weight="700" text-anchor="middle">2,74%</text>
+            <text x="408" y="232" fill="#E2E8F0" font-size="12" font-weight="600" text-anchor="middle">Tít. Públicos BRL</text>
+            <text x="408" y="248" fill="#94A3B8" font-size="10.5" text-anchor="middle">RWA R$ 333k</text>
+            <text x="408" y="263" fill="#6EE7B7" font-size="10" font-weight="600" text-anchor="middle">EVA +R$ 2.247</text>
+
+            <!-- Coluna 4: CDI 50% BRL (2,88% => h=149.8px, y=60.2) | cx=544 -->
+            <rect x="506" y="60" width="76" height="150" rx="7" fill="#10B981"/>
+            <text x="544" y="49" fill="#6EE7B7" font-size="12.5" font-weight="800" text-anchor="middle">2,88% (+131 bps)</text>
+            <text x="544" y="232" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">CDI 50% (BRL)</text>
+            <text x="544" y="248" fill="#6EE7B7" font-size="10.5" text-anchor="middle">RWA R$ 316k (−48,2%)</text>
+            <text x="544" y="263" fill="#6EE7B7" font-size="10" font-weight="700" text-anchor="middle">EVA +R$ 2.564</text>
+
+            <!-- Linha Horizontal Meta 2,20% (y = 210 - 2.20*52 = 95.6) -->
+            <line x1="68" y1="96" x2="612" y2="96" stroke="#E5173F" stroke-width="2" stroke-dasharray="6 4"/>
+            <rect x="74" y="16" width="124" height="22" rx="5" fill="#CC092F"/>
+            <text x="136" y="31" fill="#FFFFFF" font-size="10.5" font-weight="700" text-anchor="middle">Meta 2,20% (CoE)</text>
+            <line x1="136" y1="38" x2="136" y2="94" stroke="#E5173F" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <circle cx="136" cy="96" r="3.5" fill="#E5173F"/>
+          </svg>
+        </div>
+
+        <!-- Cards Laterais de Insight -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card card-green">
+            <div class="card-title">Impacto do Colateral CDI <span class="pill pill-green">+R$ 5.622 EVA</span></div>
+            <div class="kpi-val tabular" style="color: var(--emerald);">−48,2% RWA</div>
+            <p class="kpi-sub">
+              Com 50% de garantia em CDI, o ROAE salta de <strong>10,46%</strong> para <strong>19,20%</strong> (<strong>+874 bps</strong>)
+              e o spread de equilíbrio cai de <strong>2,04%</strong> para apenas <strong>1,05% a.a.</strong>
+            </p>
+          </div>
+          <div class="card card-amber">
+            <div class="card-title">Custo do Descasamento FX <span class="pill pill-amber">+11,31% Haircut</span></div>
+            <div class="kpi-val tabular" style="color: var(--amber);">−157 bps ROAE</div>
+            <p class="kpi-sub">
+              Aceitar o mesmo título em <strong>USD</strong> numa operação <strong>BRL</strong> consome <strong>+10,0% de RWA</strong>
+              e reduz o RoRWA em <strong>−23 bps</strong> — sinalizado em tempo real ao gerente.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: CASO REAL #2 + GRÁFICO SVG 2 -->
+    <section class="slide">
+      <div class="eyebrow">05 · Estudo de Caso Real #2 — Sensibilidade Spread × RoRWA (Corporate vs. SCIB)</div>
+      <h2>Curva Real de Rentabilidade: Quanto Spread Cada Estrutura Exige</h2>
+      <p class="subtitle">
+        Curvas calculadas diretamente pelo motor para o mesmo deal (R$ 1MM, 12m Bullet, Rating 6.0): mostrando o
+        ponto exato de equilíbrio (<em>breakeven</em> acima de 2,20%) para <strong>Corporate</strong>, <strong>SCIB</strong> e <strong>Corporate + CDI 50%</strong>.
+      </p>
+      <div class="grid-2-chart">
+        <!-- GRÁFICO SVG 2: Curva de Linhas Spread x RoRWA -->
+        <div class="card">
+          <div class="card-title">Curva de Sensibilidade: Spread Anual (% a.a.) × RoRWA (%)</div>
+          <svg viewBox="0 0 640 275" class="chart-svg" role="img" aria-label="Curva Spread vs RoRWA para Corporate e SCIB">
+            <!-- Plot area: x0=75..595 (w=520 => 130px per 0.5% spread), y0=25..225 (h=200 => 33.33px per 1% RoRWA, 0% at 225, 6% at 25) -->
+            <!-- Horizontal gridlines: 0%, 1%, 2%, 3%, 4%, 5%, 6% -->
+            <line x1="75" y1="225" x2="595" y2="225" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <line x1="75" y1="192" x2="595" y2="192" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="75" y1="158" x2="595" y2="158" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="75" y1="125" x2="595" y2="125" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="75" y1="92" x2="595" y2="92" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="75" y1="58" x2="595" y2="58" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="75" y1="25" x2="595" y2="25" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+
+            <!-- Y labels -->
+            <text x="64" y="229" fill="#94A3B8" font-size="11" text-anchor="end">0,0%</text>
+            <text x="64" y="196" fill="#94A3B8" font-size="11" text-anchor="end">1,0%</text>
+            <text x="64" y="162" fill="#94A3B8" font-size="11" text-anchor="end">2,0%</text>
+            <text x="64" y="129" fill="#94A3B8" font-size="11" text-anchor="end">3,0%</text>
+            <text x="64" y="96" fill="#94A3B8" font-size="11" text-anchor="end">4,0%</text>
+            <text x="64" y="62" fill="#94A3B8" font-size="11" text-anchor="end">5,0%</text>
+            <text x="64" y="29" fill="#94A3B8" font-size="11" text-anchor="end">6,0%</text>
+
+            <!-- X labels: 1.0% (75), 1.5% (205), 2.0% (335), 2.5% (465), 3.0% (595) -->
+            <text x="75" y="248" fill="#94A3B8" font-size="11" text-anchor="middle">1,00% a.a.</text>
+            <text x="205" y="248" fill="#94A3B8" font-size="11" text-anchor="middle">1,50% a.a.</text>
+            <text x="335" y="248" fill="#94A3B8" font-size="11" text-anchor="middle">2,00% a.a.</text>
+            <text x="465" y="248" fill="#94A3B8" font-size="11" text-anchor="middle">2,50% a.a.</text>
+            <text x="595" y="248" fill="#94A3B8" font-size="11" text-anchor="middle">3,00% a.a.</text>
+
+            <!-- Meta line 2.20% => y = 225 - 2.20*33.33 = 151.7 -->
+            <line x1="75" y1="152" x2="595" y2="152" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <text x="588" y="166" fill="#FCD34D" font-size="10.5" font-weight="700" text-anchor="end">Hurdle Meta: 2,20% (CoE 14,70%)</text>
+
+            <!-- Serie 1: Corporate + CDI 50% (1.98 -> 159, 2.88 -> 129, 3.78 -> 99, 4.67 -> 69, 5.56 -> 40) -->
+            <polyline fill="none" stroke="#10B981" stroke-width="3" points="75,159 205,129 335,99 465,69 595,40"/>
+            <circle cx="75" cy="159" r="4.5" fill="#10B981"/><text x="75" y="148" fill="#6EE7B7" font-size="10.5" text-anchor="middle">1,98%</text>
+            <circle cx="205" cy="129" r="4.5" fill="#10B981"/><text x="205" y="117" fill="#6EE7B7" font-size="10.5" font-weight="700" text-anchor="middle">2,88%</text>
+            <circle cx="335" cy="99" r="4.5" fill="#10B981"/><text x="335" y="88" fill="#6EE7B7" font-size="10.5" text-anchor="middle">3,78%</text>
+            <circle cx="465" cy="69" r="4.5" fill="#10B981"/><text x="465" y="58" fill="#6EE7B7" font-size="10.5" text-anchor="middle">4,67%</text>
+            <circle cx="595" cy="40" r="4.5" fill="#10B981"/><text x="590" y="30" fill="#6EE7B7" font-size="10.5" font-weight="700" text-anchor="end">5,56%</text>
+
+            <!-- Serie 2: SCIB (1.63 -> 171, 2.36 -> 146, 3.08 -> 122, 3.80 -> 98, 4.52 -> 74) -->
+            <polyline fill="none" stroke="#3B82F6" stroke-width="3" points="75,171 205,146 335,122 465,98 595,74"/>
+            <circle cx="75" cy="171" r="4" fill="#3B82F6"/><text x="84" y="175" fill="#93C5FD" font-size="10">1,63%</text>
+            <circle cx="205" cy="146" r="4.5" fill="#3B82F6"/><text x="195" y="143" fill="#93C5FD" font-size="10.5" font-weight="700" text-anchor="end">2,36%</text>
+            <circle cx="335" cy="122" r="4" fill="#3B82F6"/><text x="335" y="114" fill="#93C5FD" font-size="10" text-anchor="middle">3,08%</text>
+            <circle cx="465" cy="98" r="4" fill="#3B82F6"/><text x="465" y="90" fill="#93C5FD" font-size="10" text-anchor="middle">3,80%</text>
+            <circle cx="595" cy="74" r="4.5" fill="#3B82F6"/><text x="590" y="66" fill="#93C5FD" font-size="10.5" font-weight="700" text-anchor="end">4,52%</text>
+
+            <!-- Serie 3: Corporate limpo (1.10 -> 188, 1.57 -> 173, 2.03 -> 157, 2.50 -> 142, 2.96 -> 126) -->
+            <polyline fill="none" stroke="#E5173F" stroke-width="3" points="75,188 205,173 335,157 465,142 595,126"/>
+            <circle cx="75" cy="188" r="4" fill="#E5173F"/><text x="84" y="206" fill="#FDA4AF" font-size="10">1,10%</text>
+            <circle cx="205" cy="173" r="4.5" fill="#E5173F"/><text x="205" y="189" fill="#FDA4AF" font-size="10.5" font-weight="700" text-anchor="middle">1,57%</text>
+            <circle cx="335" cy="157" r="4" fill="#E5173F"/><text x="335" y="173" fill="#FDA4AF" font-size="10" text-anchor="middle">2,03%</text>
+            <circle cx="465" cy="142" r="4" fill="#E5173F"/><text x="465" y="133" fill="#FDA4AF" font-size="10" text-anchor="middle">2,50%</text>
+            <circle cx="595" cy="126" r="4.5" fill="#E5173F"/><text x="590" y="118" fill="#FDA4AF" font-size="10.5" font-weight="700" text-anchor="end">2,96%</text>
+          </svg>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#10B981;"></span>Corporate + 50% CDI (BE: 1,05%)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#3B82F6;"></span>SCIB (BE: 1,30%)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#E5173F;"></span>Corporate Limpo (BE: 2,04%)</span>
+          </div>
+        </div>
+
+        <!-- Painel lateral -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card card-red">
+            <div class="card-title">Poder de Negociação <span class="pill">−99 bps no Breakeven</span></div>
+            <p class="kpi-sub">
+              No segmento <strong>Corporate</strong>, a introdução de colateral líquido reduz o spread mínimo de equilíbrio de
+              <strong>2,04% a.a.</strong> para <strong>1,05% a.a.</strong> — entregando quase <strong>100 bps</strong> de margem comercial.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-title">Aval / Fiança &amp; SA-CCR</div>
+            <ul class="list">
+              <li><strong>Garantia Pessoal:</strong> Substituição por tranches (<code>covered</code> / <code>uncovered</code>) apenas quando <code>PD_gar &lt; PD_tom</code>.</li>
+              <li><strong>Derivativos SA-CCR:</strong> <code>EAD = 1,4 × (RC + AddOn)</code> nas 5 classes com RWA Operacional zerado em derivativos puros.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CASCATA DRE GERENCIAL + GRÁFICO SVG 3 (WATERFALL) -->
+    <section class="slide">
+      <div class="eyebrow">06 · Da Receita ao Valor Criado — Cascata DRE Gerencial</div>
+      <h2>Waterfall Financeiro Real: Como a Receita vira Lucro Econômico (EVA)</h2>
+      <p class="subtitle">
+        Decomposição exata da DRE de uma operação <strong>Corporate (R$ 1.000.000 · 12m Bullet · Rating 6.0 · Spread 2,50% a.a.)</strong>,
+        exibindo como margem, provisão IFRS 9, eficiência (COI), impostos e custo de capital formam o EVA.
+      </p>
+      <div class="grid-2-chart">
+        <!-- GRÁFICO SVG 3: Waterfall DRE -->
+        <div class="card">
+          <div class="card-title">Cascata Anual da Operação (em R$) <span class="pill pill-green">RoRWA 2,50% · ROAE 16,64%</span></div>
+          <svg viewBox="0 0 640 275" class="chart-svg" role="img" aria-label="Waterfall da DRE Gerencial Corporate">
+            <!-- y base (0) = 230, scale: 26000 => y = 32 (height = 198, ~0.007615 px/R$) -->
+            <line x1="40" y1="230" x2="625" y2="230" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <line x1="40" y1="154" x2="625" y2="154" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
+            <line x1="40" y1="78" x2="625" y2="78" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
+
+            <!-- 1. MOB: +24.718 (0 -> 24718 => h=188, y=42) -->
+            <rect x="52" y="42" width="52" height="188" rx="5" fill="#3B82F6"/>
+            <text x="78" y="34" fill="#93C5FD" font-size="11" font-weight="700" text-anchor="middle">24.718</text>
+            <text x="78" y="248" fill="#E2E8F0" font-size="11" font-weight="600" text-anchor="middle">MOB</text>
+            <line x1="104" y1="42" x2="124" y2="42" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 2"/>
+
+            <!-- 2. PDD (Σ=0): marcador em y=42 -->
+            <rect x="124" y="39" width="52" height="6" rx="3" fill="#64748B"/>
+            <text x="150" y="31" fill="#CBD5E1" font-size="10.5" font-weight="700" text-anchor="middle">Σ PDD = 0</text>
+            <text x="150" y="248" fill="#94A3B8" font-size="11" text-anchor="middle">PDD (IFRS9)</text>
+            <line x1="176" y1="42" x2="196" y2="42" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 2"/>
+
+            <!-- 3. COI (-3.149): 24718 -> 21569 (y=42 to y=66, h=24) -->
+            <rect x="196" y="42" width="52" height="24" rx="4" fill="#F59E0B"/>
+            <text x="222" y="34" fill="#FCD34D" font-size="11" font-weight="700" text-anchor="middle">−3.149</text>
+            <text x="222" y="248" fill="#E2E8F0" font-size="11" text-anchor="middle">COI 12,7%</text>
+            <line x1="248" y1="66" x2="268" y2="66" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 2"/>
+
+            <!-- 4. RemK (+1.485): 21569 -> 23054 (y=66 up to y=54, h=12) -->
+            <rect x="268" y="54" width="52" height="12" rx="4" fill="#818CF8"/>
+            <text x="294" y="46" fill="#C7D2FE" font-size="11" font-weight="700" text-anchor="middle">+1.485</text>
+            <text x="294" y="248" fill="#E2E8F0" font-size="11" text-anchor="middle">RemK</text>
+            <line x1="320" y1="54" x2="340" y2="54" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 2"/>
+
+            <!-- 5. Impostos (-7.797): 23054 -> 15257 (y=54 to y=114, h=60) -->
+            <rect x="340" y="54" width="52" height="60" rx="4" fill="#64748B"/>
+            <text x="366" y="46" fill="#CBD5E1" font-size="11" font-weight="700" text-anchor="middle">−7.797</text>
+            <text x="366" y="248" fill="#E2E8F0" font-size="11" text-anchor="middle">Imp. 33,8%</text>
+            <line x1="392" y1="114" x2="412" y2="114" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 2"/>
+
+            <!-- 6. BDI Total (=15.257): 0 -> 15257 (y=114 to y=230, h=116) -->
+            <rect x="412" y="114" width="52" height="116" rx="5" fill="#10B981" fill-opacity="0.78"/>
+            <text x="438" y="106" fill="#6EE7B7" font-size="11" font-weight="700" text-anchor="middle">15.257</text>
+            <text x="438" y="248" fill="#6EE7B7" font-size="11" font-weight="700" text-anchor="middle">BDI</text>
+            <line x1="464" y1="114" x2="484" y2="114" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 2"/>
+
+            <!-- 7. Custo Capital (-12.643): 15257 -> 2614 (y=114 to y=210, h=96) -->
+            <rect x="484" y="114" width="52" height="96" rx="4" fill="#E5173F"/>
+            <text x="510" y="106" fill="#FDA4AF" font-size="11" font-weight="700" text-anchor="middle">−12.643</text>
+            <text x="510" y="248" fill="#FDA4AF" font-size="11" text-anchor="middle">Custo CoE</text>
+            <line x1="536" y1="210" x2="556" y2="210" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 2"/>
+
+            <!-- 8. EVA (= +2.614): 0 -> 2614 (y=210 to y=230, h=20) -->
+            <rect x="556" y="210" width="52" height="20" rx="4" fill="#10B981"/>
+            <text x="582" y="201" fill="#6EE7B7" font-size="11.5" font-weight="800" text-anchor="middle">+2.614</text>
+            <text x="582" y="248" fill="#6EE7B7" font-size="11.5" font-weight="800" text-anchor="middle">EVA</text>
+          </svg>
+        </div>
+
+        <!-- Régua do Semáforo -->
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div class="card card-green">
+            <div class="card-title">Verde · Aprovação Direta <span class="pill pill-green">RoRWA ≥ 2,20%</span></div>
+            <p class="kpi-sub">ROAE ≥ 14,70%. Operação gera Lucro Econômico (EVA) positivo acima do CoE.</p>
+          </div>
+          <div class="card card-amber">
+            <div class="card-title">Âmbar · Otimização Comercial <span class="pill pill-amber">1,50% – 2,19%</span></div>
+            <p class="kpi-sub">Aciona alavancas de <strong>colateral</strong>, ajuste de prazo ou defesa via <strong>Relacionamento</strong>.</p>
+          </div>
+          <div class="card card-red">
+            <div class="card-title">Vermelho · Reestruturação <span class="pill">RoRWA &lt; 1,50%</span></div>
+            <p class="kpi-sub">Destruição relevante de capital; requer reprecificação ou reforço de garantias antes do comitê.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: SIMULADOR INDIVIDUAL + GRÁFICO SVG 4 -->
+    <section class="slide">
+      <div class="eyebrow">07 · Experiência da Mesa Comercial — Simulador Individual ( / )</div>
+      <h2>Terminal Split-Pane: Simulação Temporal Completa em Tempo Real</h2>
+      <p class="subtitle">
+        Presets em 1 clique para Corporate &amp; SCIB, sliders de 1 a 180 meses (incluindo carência e amortização irregular),
+        gráficos de evolução mensal de risco e exportação CSV pronta para Power BI.
+      </p>
+      <div class="terminal-mock">
+        <div class="terminal-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="tabular">Simulador Individual · Corporate &amp; SCIB (Tema Escuro / Claro)</span>
+          <span class="pill pill-green">Parâmetros Vigentes Ativos</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-panel">
+            <div style="font-weight:700; margin-bottom:8px; color:#FCA5A5;">PAINEL INPUT (420px)</div>
+            <ul class="list" style="gap:7px;">
+              <li style="font-size:12px;"><strong>5 Presets em 1 clique:</strong> Corp Bullet, Giro Garantia USD, Swap Juros SA-CCR, SME Pymes e SCIB Comex.</li>
+              <li style="font-size:12px;"><strong>Parâmetros:</strong> Segmento (Corporate / SCIB), Rating (0,1–9,3), 40 Produtos, Spread, Fees e Large Corp.</li>
+              <li style="font-size:12px;"><strong>Fluxo 1–180m:</strong> Carência, 7 sistemas e <strong>modal de amortização irregular</strong>.</li>
+              <li style="font-size:12px;"><strong>Garantias &amp; SA-CCR:</strong> 3 colaterais (alerta FX +11,31%), aval e derivativos.</li>
+              <li style="font-size:12px;"><strong>Exportação CSV:</strong> Fluxo mensal completo (23 colunas) para Power BI.</li>
+            </ul>
+          </div>
+          <div class="mock-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-weight:700; color:#6EE7B7;">EVOLUÇÃO MENSAL: SALDO DEVEDOR × RWA × CAPITAL (24M · CARÊNCIA 6M)</span>
+              <span class="pill pill-green">RoRWA 2,88% · ROAE 19,20%</span>
+            </div>
+            <!-- GRÁFICO SVG 4: Evolução Mensal Saldo x RWA x Capital (24 meses, 6m carência + trimestral) -->
+            <svg viewBox="0 0 600 185" class="chart-svg" role="img" aria-label="Evolução mensal Saldo Devedor, RWA e Capital Regulatório">
+              <defs>
+                <linearGradient id="gradSaldo" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.02"/>
+                </linearGradient>
+                <linearGradient id="gradRwa" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E5173F" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#E5173F" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid -->
+              <line x1="48" y1="152" x2="578" y2="152" stroke="rgba(255,255,255,0.2)"/>
+              <line x1="48" y1="112" x2="578" y2="112" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+              <line x1="48" y1="72" x2="578" y2="72" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+              <line x1="48" y1="32" x2="578" y2="32" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+              <!-- Carência shading M1..M6 (x: 48..185) -->
+              <rect x="48" y="32" width="137" height="120" fill="rgba(245,158,11,0.08)"/>
+              <line x1="185" y1="22" x2="185" y2="152" stroke="rgba(245,158,11,0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <rect x="66" y="7" width="100" height="18" rx="4" fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.45)" stroke-width="1"/>
+              <text x="116" y="20" fill="#FCD34D" font-size="10" font-weight="700" text-anchor="middle">Carência (M1–M6)</text>
+
+              <!-- Y labels -->
+              <text x="42" y="156" fill="#94A3B8" font-size="10" text-anchor="end">0</text>
+              <text x="42" y="96" fill="#94A3B8" font-size="10" text-anchor="end">50%</text>
+              <text x="42" y="36" fill="#94A3B8" font-size="10" text-anchor="end">100%</text>
+
+              <!-- X labels -->
+              <text x="48" y="170" fill="#94A3B8" font-size="10" text-anchor="middle">M1</text>
+              <text x="185" y="170" fill="#94A3B8" font-size="10" text-anchor="middle">M6</text>
+              <text x="316" y="170" fill="#94A3B8" font-size="10" text-anchor="middle">M12</text>
+              <text x="447" y="170" fill="#94A3B8" font-size="10" text-anchor="middle">M18</text>
+              <text x="578" y="170" fill="#94A3B8" font-size="10" text-anchor="middle">M24</text>
+
+              <!-- Saldo Devedor (steps: 100% until M9, then 83%, 67%, 50%, 33%, 17%, 0%) -->
+              <polygon fill="url(#gradSaldo)" points="48,32 230,32 230,52 299,52 299,72 368,72 368,92 438,92 438,112 508,112 508,132 578,132 578,152 48,152"/>
+              <polyline fill="none" stroke="#3B82F6" stroke-width="2.5" points="48,32 230,32 230,52 299,52 299,72 368,72 368,92 438,92 438,112 508,112 508,132 578,132 578,152"/>
+
+              <!-- RWA Total (~61% peak with gradual maturity/balance drop) -->
+              <polygon fill="url(#gradRwa)" points="48,79 230,79 230,92 299,92 299,104 368,104 368,116 438,116 438,128 508,128 508,140 578,140 578,152 48,152"/>
+              <polyline fill="none" stroke="#E5173F" stroke-width="2.5" points="48,79 230,79 230,92 299,92 299,104 368,104 368,116 438,116 438,128 508,128 508,140 578,140 578,152"/>
+
+              <!-- Capital Regulatório (15% do RWA) -->
+              <polyline fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="4 3" points="48,141 230,141 230,143 299,143 299,145 368,145 368,147 438,147 438,149 508,149 508,150 578,150 578,152"/>
+            </svg>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#3B82F6;"></span>Saldo Devedor</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#E5173F;"></span>RWA Total</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#10B981;"></span>Capital Regulatório (15%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: PORTFÓLIO & RELACIONAMENTO + GRÁFICO SVG 5 -->
+    <section class="slide">
+      <div class="eyebrow">08 · Visão de Carteira &amp; Comitê — /portfolio e /relacionamento</div>
+      <h2>Decisão Estratégica de Cliente: Impacto Marginal Ponderado pelo RWA</h2>
+      <p class="subtitle">
+        Combina a <strong>Carteira Atual (12m)</strong> do grupo econômico com uma <strong>Nova Operação Corporate + CDI</strong>
+        (ou pacote misto <strong>SCIB + Corporate</strong>), medindo o ganho marginal exato em <em>basis points</em>.
+      </p>
+      <div class="grid-2-chart">
+        <!-- GRÁFICO SVG 5: Barras Agrupadas Relacionamento (RoRWA e ROAE Antes vs Nova vs Combinado) -->
+        <div class="card">
+          <div class="card-title">Impacto Marginal no Relacionamento: ROAE (%) e RoRWA (%) <span class="pill pill-green">+275 bps ROAE</span></div>
+          <svg viewBox="0 0 640 275" class="chart-svg" role="img" aria-label="Gráfico comparativo Carteira Atual vs Nova Operação vs Combinado">
+            <!-- y=230 is 0%, y=30 is 22% (9.09 px per 1%) -->
+            <line x1="65" y1="230" x2="610" y2="230" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <line x1="65" y1="184.5" x2="610" y2="184.5" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="65" y1="139" x2="610" y2="139" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="65" y1="93.6" x2="610" y2="93.6" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+            <line x1="65" y1="48" x2="610" y2="48" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+
+            <!-- Y labels -->
+            <text x="55" y="234" fill="#94A3B8" font-size="11" text-anchor="end">0%</text>
+            <text x="55" y="188" fill="#94A3B8" font-size="11" text-anchor="end">5%</text>
+            <text x="55" y="143" fill="#94A3B8" font-size="11" text-anchor="end">10%</text>
+            <text x="55" y="98" fill="#94A3B8" font-size="11" text-anchor="end">15%</text>
+            <text x="55" y="52" fill="#94A3B8" font-size="11" text-anchor="end">20%</text>
+
+            <!-- CoE 14.70% line => y = 230 - 14.70*9.09 = 96.4 -->
+            <line x1="65" y1="96.4" x2="610" y2="96.4" stroke="#E5173F" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <text x="230" y="88" fill="#FDA4AF" font-size="10.5" font-weight="700" text-anchor="end">Hurdle CoE: 14,70%</text>
+
+            <!-- Grupo 1: Carteira Atual (ROAE 12.33% -> h=112 y=118 | RoRWA 1.85% -> h=17 y=213) -->
+            <rect x="115" y="118" width="52" height="112" rx="5" fill="#F59E0B"/>
+            <text x="141" y="110" fill="#FCD34D" font-size="11.5" font-weight="700" text-anchor="middle">12,33%</text>
+            <rect x="174" y="213" width="42" height="17" rx="4" fill="#3B82F6"/>
+            <text x="195" y="206" fill="#93C5FD" font-size="10.5" font-weight="700" text-anchor="middle">1,85%</text>
+            <text x="165" y="250" fill="#E2E8F0" font-size="12" font-weight="600" text-anchor="middle">Carteira Atual (12m)</text>
+            <text x="165" y="264" fill="#94A3B8" font-size="10" text-anchor="middle">RWA R$ 475k</text>
+
+            <!-- Grupo 2: Operação Nova Corp+CDI (ROAE 19.20% -> h=174.5 y=55.5 | RoRWA 2.88% -> h=26 y=204) -->
+            <rect x="290" y="55.5" width="52" height="174.5" rx="5" fill="#10B981"/>
+            <text x="316" y="47" fill="#6EE7B7" font-size="11.5" font-weight="800" text-anchor="middle">19,20%</text>
+            <rect x="349" y="204" width="42" height="26" rx="4" fill="#3B82F6"/>
+            <text x="370" y="197" fill="#93C5FD" font-size="10.5" font-weight="700" text-anchor="middle">2,88%</text>
+            <text x="340" y="250" fill="#E2E8F0" font-size="12" font-weight="600" text-anchor="middle">Nova Op. (Corp + CDI)</text>
+            <text x="340" y="264" fill="#6EE7B7" font-size="10" text-anchor="middle">RWA R$ 316k</text>
+
+            <!-- Grupo 3: Relacionamento Combinado (ROAE 15.08% -> h=137 y=93 | RoRWA 2.26% -> h=21 y=209) -->
+            <rect x="465" y="93" width="52" height="137" rx="5" fill="#10B981" fill-opacity="0.88"/>
+            <text x="491" y="85" fill="#6EE7B7" font-size="11.5" font-weight="800" text-anchor="middle">15,08%</text>
+            <rect x="524" y="209" width="42" height="21" rx="4" fill="#3B82F6"/>
+            <text x="545" y="202" fill="#93C5FD" font-size="10.5" font-weight="700" text-anchor="middle">2,26%</text>
+            <text x="515" y="250" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">Relacionamento Final</text>
+            <text x="515" y="264" fill="#6EE7B7" font-size="10" text-anchor="middle">RWA R$ 791k · +41 bps RoRWA</text>
+          </svg>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#F59E0B;"></span>ROAE Atual (&lt; CoE)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#10B981;"></span>ROAE Nova / Combinado (≥ CoE 14,70%)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#3B82F6;"></span>RoRWA (% a.a.)</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card card-blue">
+            <div class="card-title">Portfólio Multi-Op. <span class="pill pill-blue">/portfolio</span></div>
+            <p class="kpi-sub">
+              Pacote combinado <strong>SCIB Comex + Corporate CDI</strong> entrega <strong>RWA R$ 653,9k</strong>,
+              <strong>BDI R$ 17,1k</strong>, <strong>RoRWA 2,61%</strong> e <strong>EVA +R$ 3.529</strong> com edição inline ao vivo.
+            </p>
+          </div>
+          <div class="card card-green">
+            <div class="card-title">Argumento de Comitê <span class="pill pill-green">/relacionamento</span></div>
+            <p class="kpi-sub">
+              A nova operação eleva o relacionamento global de <strong>12,33%</strong> para <strong>15,08% de ROAE</strong>
+              (<strong>+275 bps</strong>), trazendo o cliente acima do CoE (14,70%).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: AGENTES DE IA & AUDITORIA -->
+    <section class="slide">
+      <div class="eyebrow">09 · Direcionamento de Agentes de IA &amp; Governança Auditável ( /auditoria )</div>
+      <h2>Engenharia de Agentes de IA com Precisão Bancária Verificável</h2>
+      <p class="subtitle">
+        Atendendo diretamente ao pilar da vaga de <strong>apoiar e direcionar estrategicamente prompts e agentes de IA</strong>:
+        velocidade de execução autônoma combinada com barreiras determinísticas que impedem desvios numéricos.
+      </p>
+      <div class="grid-2">
+        <div class="card card-blue">
+          <div class="card-title">Estratégia Aplicada de Prompts &amp; Agentes <span class="pill pill-indigo">Guardrails</span></div>
+          <ul class="list list-blue">
+            <li><strong>Prompts com Contratos de Domínio:</strong> Especificação rigorosa de fórmulas de Corporate &amp; SCIB, isolamento entre cálculo puro e interface e regras de aceite explícitas.</li>
+            <li><strong>Orquestração Paralela de Agentes:</strong> Divisão especializada sem conflito entre motor quantitativo, simulador, portfólio/relacionamento e auditoria.</li>
+            <li><strong>Barreira Determinística (222 Checks):</strong> Nenhuma entrega é aceita sem passar por validação matemática automática (tolerância <code>&lt; 10⁻⁶</code>), tipagem estrita e regras de arquitetura.</li>
+          </ul>
+        </div>
+
+        <div class="card card-green">
+          <div class="card-title">Auditoria Transparente Ao Vivo <span class="pill pill-green">/auditoria</span></div>
+          <ul class="list list-green">
+            <li><strong>10 Verificações em Tempo Real:</strong> Conservação de principal, cascata DRE, reversão integral IFRS 9 (<code>Σ PDD = 0</code>), limites de Basileia (<code>R ∈ [0,12; 0,24]</code>, <code>M ∈ [1; 5]</code>), derivativos SA-CCR e descasamento cambial.</li>
+            <li><strong>Inspeção Completa de Parâmetros:</strong> Consulta pesquisável a 101 ratings, 40 produtos, fatores SA-CCR, garantias financeiras/não financeiras e moedas para Risco, Finanças e Comitês.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: PROPOSTA DE VALOR & ENCERRAMENTO -->
+    <section class="slide cover">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+        <div class="brad-badge-hero" style="margin-bottom:0;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123 23.1" class="brad-logo brad-logo-hero" aria-label="Bradesco">
+            <path d="M34.6,9.8a6.2,6.2,0,0,0-2.6.6V4.1a11.8,11.8,0,0,0-2.9,1.6A1.6,1.6,0,0,0,28.5,7V22.4a13.9,13.9,0,0,0,4.6.7c4.6,0,7.2-2.8,7.2-6.8S38.5,9.8,34.6,9.8ZM33.3,20.3a3.2,3.2,0,0,1-1.3-.2v-7a5.4,5.4,0,0,1,2-.4c1.8,0,2.7,1.2,2.7,3.5S35.6,20.3,33.3,20.3ZM11.6,16.4l-1.4.8c-.2.1-.2.2-.2.4v5.1c0,.2.1.3.2.3h1.4V16.4ZM49.2,9.9a4.2,4.2,0,0,0-3.5,1.8,12.4,12.4,0,0,0-.4-1.6l-1.4-.2-1.4.2V22.8a4.4,4.4,0,0,0,1.7.2l1.8-.2V16.6c0-2.5,1.3-3.8,3-3.8h1.2a8.8,8.8,0,0,0,0-2.8Zm-35,5-1.8,1h-.1v6.9h2a.4.4,0,0,0,.4-.4V15.2A.3.3,0,0,0,14.2,14.9Zm-2.8-10A22.5,22.5,0,0,0,7,5.3a8.2,8.2,0,0,1,6.6-3.2A9,9,0,0,1,19,3.9c.2.2.4.3.6.1a.4.4,0,0,0,0-.6A9.3,9.3,0,0,0,12.2,0,9.5,9.5,0,0,0,3.5,6.1L.3,7.4q-.4.3-.3.6a.4.4,0,0,0,.6.2,18.3,18.3,0,0,1,2.5-.6A6.1,6.1,0,0,0,3,9a9.3,9.3,0,0,0,4.3,8c.2.1.5.1.6-.1s.1-.4-.1-.6a7.9,7.9,0,0,1-2.6-6,6.4,6.4,0,0,1,.7-3.1L8.7,7c6.8,0,12.6,2.3,12.6,5.2s-1.9,3-4.2,4c-.5.2-.5.4-.5.6s.3.3.6.2c4-1.2,6.9-3.4,6.9-5.9S18.5,4.9,11.4,4.9ZM71.3,7v3l-1.8-.2c-3.9,0-6.5,2.6-6.5,6.8s2.5,6.5,6.5,6.5a15.1,15.1,0,0,0,5.3-.8V4.1a11.8,11.8,0,0,0-2.9,1.6A1.4,1.4,0,0,0,71.3,7Zm0,13.1a4.1,4.1,0,0,1-1.5.2c-2.3,0-3.2-1.5-3.2-3.7s.9-4,3.2-4l1.5.2Zm35.8.2c-1.7,0-2.9-1.4-2.9-3.8s1-3.8,2.9-3.8a5.9,5.9,0,0,1,2.3.4,6,6,0,0,1,1.2-2.4,7.5,7.5,0,0,0-3.9-.9c-3.9,0-6.1,2.7-6.1,6.7s2.3,6.6,6.2,6.6a8,8,0,0,0,3.9-.8,9.7,9.7,0,0,1-1.4-2.5A4.7,4.7,0,0,1,107.1,20.3ZM55.7,9.8a15.3,15.3,0,0,0-3.8.4,6.6,6.6,0,0,0,0,2.8,10.6,10.6,0,0,1,3.2-.4c1.8,0,2.7.7,2.7,2.2V15l-1.7-.2c-2.9,0-5.5,1.1-5.5,4s2.3,4.3,5.7,4.3a19.9,19.9,0,0,0,4.8-.7V15.1C61.1,11.6,59.2,9.9,55.7,9.8Zm2.1,10.5H56.3c-1.6,0-2.5-.5-2.5-1.6s.9-1.6,2.5-1.6h1.5ZM116.9,9.8c-3.9,0-6.1,2.7-6.1,6.7s2.3,6.6,6.1,6.6,6.1-2.6,6.1-6.6S120.8,9.8,116.9,9.8Zm0,10.5c-2,0-2.5-1.6-2.5-3.8s.5-3.9,2.5-3.9,2.6,1.6,2.6,3.9S118.8,20.3,116.9,20.3ZM82.8,9.8c-3.7,0-6,2.5-6,6.7s2.4,6.6,6.6,6.6a9.9,9.9,0,0,0,4-.7,6.2,6.2,0,0,0,0-2.7,11.8,11.8,0,0,1-3.6.6c-2,0-3.3-.8-3.6-2.8h7.9a9.9,9.9,0,0,0,.2-1.8C88.3,11.9,86.1,9.8,82.8,9.8Zm-2.6,5.1a2.5,2.5,0,0,1,2.6-2.4c1.6,0,2.2,1,2.2,2.4Zm16.1.4-1.5-.6c-.8-.4-1.2-.6-1.2-1.2s.7-1,1.6-1a11,11,0,0,1,3.3.6,5.7,5.7,0,0,0,0-2.6,8.3,8.3,0,0,0-3.8-.7C92,9.8,90,11.2,90,13.4s.8,3,3.2,4l1.1.4c1,.4,1.3.7,1.3,1.4s-1,1.1-1.8,1.1a9.9,9.9,0,0,1-3.8-.7,4.2,4.2,0,0,0,0,2.7,9.4,9.4,0,0,0,4.3.8c2.7,0,4.9-1.4,4.9-3.9S98.3,16.1,96.3,15.3Z" fill="currentColor"/>
+          </svg>
+          <span class="brad-badge-sep"></span>
+          <span class="brad-badge-tag">Atacado – IPC · Faria Lima – SP</span>
+        </div>
+        <span class="pill pill-green">Pronto para Demonstração Ao Vivo</span>
+      </div>
+      <h2>Por Que Sou o Melhor Candidato para Somar ao Time Desde o Dia 1</h2>
+      <p class="subtitle">
+        Reúno domínio quantitativo de Pricing em <strong>Corporate e SCIB</strong>, visão comercial centrada em geração de valor,
+        liderança prática em <strong>agentes de IA com governança</strong> e capacidade de transformar estratégia em entrega real.
+      </p>
+      <div class="grid-4">
+        <div class="card card-red">
+          <div class="card-title">01 · Domínio de Pricing</div>
+          <p class="kpi-sub" style="color: #E2E8F0;">
+            Fluência em RWA, Basileia IRB/SA-CCR, IFRS 9, COI, tributação, RoRWA, ROAE, RORAC e EVA para Corporate e SCIB.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-title">02 · Parceria Comercial</div>
+          <p class="kpi-sub" style="color: #E2E8F0;">
+            Foco em alavancas concretas (colateral, FX, relacionamento) que engajam gerentes e destravam negócios rentáveis.
+          </p>
+        </div>
+        <div class="card card-blue">
+          <div class="card-title">03 · Direção de IA</div>
+          <p class="kpi-sub" style="color: #E2E8F0;">
+            Experiência real projetando prompts, orquestrando agentes e impondo validação matemática determinística.
+          </p>
+        </div>
+        <div class="card card-green">
+          <div class="card-title">04 · Senso de Dono</div>
+          <p class="kpi-sub" style="color: #E2E8F0;">
+            Perfil investigativo e executor: do entendimento da necessidade do Atacado ao produto em produção com 222 checks.
+          </p>
+        </div>
+      </div>
+      <div class="code-box">
+        <div>
+          <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">
+            Abrir Demonstração Ao Vivo do Sistema (Terminal)
+          </div>
+          <code class="tabular" style="font-size:16px; color:#6EE7B7;">npm run abrir</code>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span class="pill pill-green">4 Rotas · Corporate &amp; SCIB</span>
+          <span class="pill">Vem ser Bradesco</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra de Navegação -->
+  <footer class="controls">
+    <div class="hint">Teclas: <strong>←</strong> / <strong>→</strong> ou <strong>Espaço</strong> para navegar · <strong>F</strong> para tela cheia</div>
+    <div class="slide-dots" id="dots"></div>
+    <div class="nav-btns">
+      <button class="btn" id="btnPrev" type="button">← Anterior</button>
+      <button class="btn btn-primary" id="btnNext" type="button">Próximo →</button>
+      <button class="btn" id="btnFs" type="button" title="Tela cheia (F)">Tela Cheia</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dotsEl = document.getElementById('dots');
+      const counterEl = document.getElementById('counter');
+      const progressEl = document.getElementById('progress');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnFs = document.getElementById('btnFs');
+
+      let current = 0;
+
+      slides.forEach((_, idx) => {
+        const b = document.createElement('button');
+        b.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Ir para slide ' + (idx + 1));
+        b.addEventListener('click', () => goTo(idx));
+        dotsEl.appendChild(b);
+      });
+
+      const dotBtns = Array.from(dotsEl.querySelectorAll('.dot-btn'));
+
+      function goTo(index) {
+        if (index < 0 || index >= slides.length) return;
+        current = index;
+        slides.forEach((s, i) => {
+          s.classList.remove('active', 'prev');
+          if (i === current) s.classList.add('active');
+          else if (i < current) s.classList.add('prev');
+        });
+        dotBtns.forEach((d, i) => d.classList.toggle('active', i === current));
+        const num = String(current + 1).padStart(2, '0');
+        const tot = String(slides.length).padStart(2, '0');
+        counterEl.textContent = num + ' / ' + tot;
+        progressEl.style.width = (((current + 1) / slides.length) * 100) + '%';
+        btnPrev.disabled = current === 0;
+        btnNext.textContent = current === slides.length - 1 ? 'Reiniciar ↺' : 'Próximo →';
+      }
+
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => {
+        if (current === slides.length - 1) goTo(0);
+        else goTo(current + 1);
+      });
+
+      btnFs.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          if (current < slides.length - 1) goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          if (current > 0) goTo(current - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goTo(slides.length - 1);
+        } else if (e.key.toLowerCase() === 'f') {
+          btnFs.click();
+        }
+      });
+
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>
