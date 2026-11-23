@@ -287,3 +287,12 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
   2. `DEFAULT_SIMULATOR_STATE` (`src/components/simulator/types.ts`) alterado para iniciar com `amortization: 'Mensal'`, `upfrontFee: 0` e `monthlyFee: 0`, preservando os 5 cenários rápidos (`SIMULATOR_PRESETS`).
   3. Campos `Fee Upfront` e `Fee Mensal` em `input-panel.tsx` configurados com `allowEmpty` e placeholder `"Sem fee"`.
   4. Adicionado teste unitário em `tests/harness/simulator-input.test.ts` (223/223 testes passando no `npm run harness`, `src/engine/` intocado).
+
+---
+
+## 18. Fase 3 de Evolução UI/UX — FEAT-14, FEAT-15 e FEAT-16 (Tema Light Bradesco + Separação Capital/P&L/Fluxo)
+* **Data:** 22 de Novembro de 2026
+* **Execução via `/swarm`:**
+  1. **`FEAT-14` (`brand-light-ui`):** Salvos `public/bradesco-logo.svg` (`#CC092F`) e `public/bradesco-logo-white.svg` (`#FFFFFF`), integrado ao `AppShell` (`next/image` `unoptimized`), `:root` calibrado para Light Corporativo (`#F5F6F8` / `#FFFFFF` / `#E5E7EB` / `#111827` / `#CC092F`), tema padrão `"light"` e Stepper executivo.
+  2. **`FEAT-15` (`results-views-ui`):** Criada Faixa de Decisão Fixa única (`decision-summary-strip.tsx`) com os 6 indicadores (`RoRWA`, `ROAE`, `RORAC`, `EVA`, `BDI`, `RWA Médio`), e controle segmentado único em 1º nível (`#CC092F` ativo) separando **Retorno sobre Capital** (`capital-view.tsx`: Composição RWA/EAD/Mitigação + Evolução Mensal + Retorno sobre Capital - Operação), **P&L & DRE Anual** (`pnl-view.tsx`: DRE Gerencial Anual + Sankey + Cascata DRE) e **Fluxo Mensal** (blocos coloridos de 12 meses em 1 clique), eliminando duplicação de cards e sub-abas.
+  3. **`FEAT-16` (Polimento & Validação):** Ajuste de contraste Light/Dark no `DreSankey`, `DreAnnualTable` e `TabsTrigger` ativo; `npm run harness` (223/223 testes, exit 0), `npm run build` (exit 0) e verificação visual Playwright enxuta no Tema Light (`light-capital.png`, `light-pnl.png`, 0 `pageerror`, 0 overflow horizontal); `src/engine/` 100% preservado.

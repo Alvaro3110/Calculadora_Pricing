@@ -153,7 +153,7 @@
       "Tokens :root calibrados para Light Corporativo (#F5F6F8, #FFFFFF, #E5E7EB, #111827, #CC092F) mantendo modo Dark intacto",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-15",
@@ -166,7 +166,7 @@
       "Visão P&L concentra MOB, MOL, BAI, BDI, Cascata DRE Anual, Sankey e sub-alternância DRE Anual / Fluxo Mensal",
       "npm run harness passa com saída 0"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "FEAT-16",
@@ -177,6 +177,6 @@
       "src/engine/ completamente intocado (git diff --stat src/engine/ vazio)",
       "npm run harness e npm run build executam com saída 0 e Playwright básico valida tema Light"
     ],
-    "passes": false
+    "passes": true
   }
 ]

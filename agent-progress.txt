@@ -212,3 +212,21 @@
 - Resultado do Harness: PASS (13/13 arquivos, 223/223 testes passando, 0 erros tsc/arch/eslint; src/engine/ intocado)
 - Próxima feature: FEAT-14 (Tema Light Corporativo Bradesco & Logo Vetorial Oficial)
 ==========================================================
+
+=== [2026-11-22 21:43:00] | FEATURE: FEAT-14, FEAT-15, FEAT-16 ===
+- O que foi implementado (via /swarm paralelo com Workers brand-light-ui e results-views-ui):
+  * FEAT-14:
+    - public/bradesco-logo.svg (#CC092F) e public/bradesco-logo-white.svg (#FFFFFF) extraídos com viewBox oficial 0 0 123 23.1.
+    - src/app/globals.css: paleta :root calibrada para Tema Light Corporativo Bradesco (#F5F6F8 fundo, #FFFFFF cards, #E5E7EB bordas, #111827 grafite, #CC092F destaque), preservando .dark intacto.
+    - src/components/theme-provider.tsx & src/app/layout.tsx: tema padrão alterado para "light".
+    - src/components/app-shell.tsx & src/components/simulator/simulator-workspace.tsx: logo integrado via next/image (unoptimized) no header e sidebar com contraste Light/Dark, filete superior #CC092F e Stepper executivo.
+  * FEAT-15 (com consolidação sem duplicações):
+    - src/components/simulator/decision-summary-strip.tsx: faixa fixa única com os 6 indicadores essenciais (RoRWA com semáforo, ROAE vs. CoE, RORAC, EVA, BDI, RWA Médio) em tabular-nums.
+    - src/components/simulator/capital-view.tsx: Visão Retorno sobre Capital sem KPIs duplicados — Composição RWA/EAD/Mitigação de Garantias lado a lado com Evolução Mensal + tabela Retorno sobre Capital - Operação.
+    - src/components/simulator/pnl-view.tsx: Visão P&L & DRE Anual sem KPIs redundantes — P&L · DRE Gerencial Anual no topo, Fluxo Sankey do DRE Total em largura total e Cascata DRE Anual.
+    - src/components/simulator/results-panel.tsx, charts-view.tsx, dre-annual-table.tsx, dre-sankey.tsx: controle segmentado único de 3 abas diretas (#CC092F ativo) — Retorno sobre Capital | P&L & DRE Anual | Fluxo Mensal (blocos de 12 meses em 1 clique).
+  * FEAT-16:
+    - Polimento Light Mode no Sankey, tabelas DRE, Stepper e TabsTrigger ativo (!text-white sobre #CC092F).
+    - Validação: npm run harness (exit 0, 13 arquivos / 223 testes), npm run build (exit 0) e smoke check Playwright no tema Light (1440x900, logo carregado, Amortização Mensal e Fees vazios, 0 pageerror, 0 overflow).
+    - src/engine/ 100% intocado (git diff --stat src/engine/ vazio).
+==========================================================
