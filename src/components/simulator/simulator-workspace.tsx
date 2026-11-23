@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { calculateOperation } from "@/engine/calculator";
+import { UI_VISIBILITY } from "@/lib/ui-visibility";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -244,7 +245,9 @@ export function SimulatorWorkspace() {
               undoLabel={undoSnapshot?.label ?? null}
               onUndo={handleUndo}
               onEditParameters={handleEditParameters}
-              onSendToPortfolio={handleSendToPortfolio}
+              onSendToPortfolio={
+                UI_VISIBILITY.showPortfolio ? handleSendToPortfolio : undefined
+              }
               onSendToRelationship={handleSendToRelationship}
             />
           )}

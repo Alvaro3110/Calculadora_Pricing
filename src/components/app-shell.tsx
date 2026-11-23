@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import oracleTables from "@/data/oracle-tables.json";
+import { APP_BRAND_NAME, UI_VISIBILITY } from "@/lib/ui-visibility";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -47,6 +48,7 @@ type NavItem = {
   title: string;
   subtitle: string;
   icon: LucideIcon;
+  hidden?: boolean;
 };
 
 const NAV_ITEMS: readonly NavItem[] = [
@@ -63,6 +65,7 @@ const NAV_ITEMS: readonly NavItem[] = [
     title: "Portfólio Multi-Operação",
     subtitle: "Consolidação Ponderada por RWA",
     icon: Briefcase,
+    hidden: !UI_VISIBILITY.showPortfolio,
   },
   {
     href: "/relacionamento",
@@ -77,6 +80,7 @@ const NAV_ITEMS: readonly NavItem[] = [
     title: "Auditoria & Oracle",
     subtitle: "Parâmetros Excel & Golden Master",
     icon: ShieldCheck,
+    hidden: !UI_VISIBILITY.showAudit,
   },
 ];
 
@@ -130,8 +134,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 unoptimized
                 className="hidden h-[18px] w-auto dark:block"
               />
-              <span className="truncate font-mono text-[10px] tracking-wider text-sidebar-foreground/65 uppercase">
-                CalcRent Corporate
+              <span className="truncate text-[11px] font-medium tracking-wide text-sidebar-foreground/75">
+                {APP_BRAND_NAME}
               </span>
             </div>
           </Link>
@@ -142,7 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SidebarGroupLabel>Mesa de Crédito &amp; Pricing</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-1">
-                {NAV_ITEMS.map((item) => {
+                {NAV_ITEMS.filter((item) => !item.hidden).map((item) => {
                   const Icon = item.icon;
                   const isActive =
                     item.href === "/"
@@ -218,7 +222,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Separator orientation="vertical" className="h-4" />
             <Link
               href="/"
-              aria-label="Bradesco — CalcRent Corporate"
+              aria-label={`Bradesco — ${APP_BRAND_NAME}`}
               className="hidden shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
             >
               <Image
@@ -246,8 +250,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Breadcrumb"
               className="flex min-w-0 items-center gap-2 text-sm"
             >
-              <span className="hidden text-xs font-medium text-muted-foreground md:inline">
-                CalcRent Corporate
+              <span className="hidden text-xs font-semibold tracking-tight text-foreground/80 md:inline">
+                {APP_BRAND_NAME}
               </span>
               <span
                 aria-hidden="true"
@@ -287,7 +291,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   />
                   <span>Oracle Sincronizado</span>
                   <span className="hidden text-muted-foreground md:inline">
-                    · {SEGMENT_COUNT} seg.
+                    {UI_VISIBILITY.corporateOnly
+                      ? "· Corporate"
+                      : `· ${SEGMENT_COUNT} seg.`}
                   </span>
                 </Badge>
               </TooltipTrigger>

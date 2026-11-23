@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import oracleData from "@/data/oracle-tables.json";
 import { calculateOperation } from "@/engine/calculator";
+import { APP_BRAND_NAME, UI_VISIBILITY } from "@/lib/ui-visibility";
 import {
   DEFAULT_SIMULATOR_STATE,
+  SEGMENT_OPTIONS,
   SIMULATOR_PRESETS,
+  VISIBLE_SEGMENT_OPTIONS,
+  VISIBLE_SIMULATOR_PRESETS,
   formStateToOperationInput,
   type SimulatorFormState,
 } from "@/components/simulator/types";
@@ -180,5 +184,21 @@ describe("FEAT-09 — Simulator Input Mapping & Presets Harness", () => {
     expect(Math.abs(fallbackResult.monthly[11].endingBalance)).toBeLessThan(
       1e-6
     );
+  });
+
+  it("modo Corporate-only e visibilidade do sidebar (FEAT-18): expõe apenas Corporate na UI mantendo todos os presets e segmentos no domínio", () => {
+    expect(APP_BRAND_NAME).toBe("Rentabilidade Corporate");
+    expect(UI_VISIBILITY.showPortfolio).toBe(false);
+    expect(UI_VISIBILITY.showAudit).toBe(false);
+    expect(UI_VISIBILITY.corporateOnly).toBe(true);
+
+    expect(SEGMENT_OPTIONS).toHaveLength(6);
+    expect(VISIBLE_SEGMENT_OPTIONS).toEqual(["Corporate"]);
+
+    expect(SIMULATOR_PRESETS).toHaveLength(5);
+    expect(VISIBLE_SIMULATOR_PRESETS.length).toBeGreaterThan(0);
+    expect(
+      VISIBLE_SIMULATOR_PRESETS.every((p) => p.state.segment === "Corporate")
+    ).toBe(true);
   });
 });

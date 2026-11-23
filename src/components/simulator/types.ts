@@ -1,4 +1,5 @@
 import oracleData from '@/data/oracle-tables.json';
+import { UI_VISIBILITY } from '@/lib/ui-visibility';
 import { lookupRating, type OperationInput, type OperationResult } from '@/engine/calculator';
 import type { DerivativeAssetClass, FinancialGuaranteeInput } from '@/engine/risk-and-capital';
 import type { AmortizationSystem, InterestFrequency } from '@/engine/schedule';
@@ -75,6 +76,10 @@ export const SEGMENT_OPTIONS: SegmentName[] = [
   'E3',
   'Private',
 ];
+
+export const VISIBLE_SEGMENT_OPTIONS: SegmentName[] = UI_VISIBILITY.corporateOnly
+  ? ['Corporate']
+  : SEGMENT_OPTIONS;
 
 export const AMORTIZATION_OPTIONS: AmortizationSystem[] = [
   'Bullet',
@@ -303,6 +308,11 @@ export const SIMULATOR_PRESETS: SimulatorPreset[] = [
     },
   },
 ];
+
+export const VISIBLE_SIMULATOR_PRESETS: SimulatorPreset[] =
+  UI_VISIBILITY.corporateOnly
+    ? SIMULATOR_PRESETS.filter((preset) => preset.state.segment === 'Corporate')
+    : SIMULATOR_PRESETS;
 
 /**
  * Converte o estado de formulário do Simulador para `OperationInput` puro do motor.

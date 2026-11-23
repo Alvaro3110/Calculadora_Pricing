@@ -306,3 +306,14 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
   2. `capital-view.tsx`: tabela `Retorno sobre Capital - Operação` em 1º lugar, gráfico `Evolução Mensal` em 2º e card horizontal `Composição de RWA, EAD & Mitigação de Garantias` (3 sub-colunas) por último.
   3. `revenue-view.tsx` + `pnl-view.tsx`: aba dedicada `Retorno Receita` exibindo `Retornos Receita (Anual)` + composição `Accrual vs. Risk Free` + `RemK`, deixando `P&L (DRE)` focado na cascata `MOB → BDI`, `DreSankey` e `AnnualDreChart`.
   4. `monthly-flow-table.tsx`: componente próprio de `Fluxo Mensal` com seletor de colunas (`DropdownMenuCheckboxItem` com presets e toggles por grupo) e modo **Tela Cheia** em `Dialog` sincronizado; `npm run harness` (223/223) + `npm run build` verdes (`src/engine/` intocado).
+
+---
+
+## 20. Fase 5 — FEAT-18: Parâmetros Pesquisáveis, Rating sem PD Lateral, Sidebar Enxuto, Modo Corporate e Nome Executivo
+* **Data:** 22 de Novembro de 2026
+* **Alterações:**
+  1. `src/lib/ui-visibility.ts`: flags reversíveis (`showPortfolio: false`, `showAudit: false`, `corporateOnly: true`) e nome institucional `Rentabilidade Corporate` (`APP_BRAND_NAME`).
+  2. `src/components/ui/popover.tsx` + `src/components/ui/select.tsx`: instalado `@shadcn/popover`; ajustado `SelectContent` para abrir abaixo do gatilho sem corte de texto longo.
+  3. `src/components/simulator/searchable-select.tsx` + `input-panel.tsx`: busca instantânea em `Produto` (agrupado), `Rating Interno` / `Rating Garantidor` (grade 5 colunas **sem PD ao lado**), e tipos de garantias; campos em acabamento executivo limpo (sem preenchimento amarelo).
+  4. `app-shell.tsx`, `layout.tsx`, `simulator-workspace.tsx`, `relationship-workspace.tsx` e `types.ts`: ocultados `Portfólio` e `Auditoria` da navegação sem exclusão de código/rotas; exibido somente o segmento `Corporate` na interface; marca atualizada para **Rentabilidade Corporate**.
+  5. `tests/harness/simulator-input.test.ts` + `feature_list.json`: validação automática das flags e listas visíveis (13 arquivos / 224 testes passando no `npm run harness`, `src/engine/` 100% preservado).

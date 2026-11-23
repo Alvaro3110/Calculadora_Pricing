@@ -240,3 +240,14 @@
   * feature_list.json atualizado marcando FEAT-17 com "passes": true.
 - Resultado do Harness & Build: PASS (npm run harness exit 0: 13 arquivos, 223/223 testes; npm run build exit 0; git diff --stat src/engine/ vazio).
 ==========================================================
+
+=== [2026-11-22 22:51:00] | FEATURE: FEAT-18 ===
+- O que foi implementado:
+  * src/lib/ui-visibility.ts: centralizados `APP_BRAND_NAME = "Rentabilidade Corporate"` e `UI_VISIBILITY = { showPortfolio: false, showAudit: false, corporateOnly: true }`.
+  * src/components/ui/popover.tsx & src/components/ui/select.tsx: instalado primitivo oficial `@shadcn/popover`; aprimorado `SelectContent` (`alignItemWithTrigger = false`, `w-max` sem corte horizontal).
+  * src/components/simulator/searchable-select.tsx: seletor pesquisável 100% em primitivos shadcn (`Popover`, `Button`, `Input`) com modos `list` (agrupamento + badges + quebra suave) e `grid` (5 colunas para ratings), busca sem acentos e navegação por teclado.
+  * src/components/simulator/input-panel.tsx & types.ts: `VISIBLE_SEGMENT_OPTIONS` (`['Corporate']`) e `VISIBLE_SIMULATOR_PRESETS` sem deletar `SEGMENT_OPTIONS` ou `SIMULATOR_PRESETS`; `Rating Interno` e `Rating Garantidor` sem PD lateral; `Produto`, `Tipo` de Garantia Financeira e `Tipo Não Financeira` com `SearchableSelect`; campos em acabamento limpo Bradesco (`#CC092F` no focus/preset ativo) sem fundo amarelo.
+  * src/components/app-shell.tsx, src/app/layout.tsx, simulator-workspace.tsx & relationship-workspace.tsx: ocultados Portfólio e Auditoria no sidebar e botão Enviar para Portfólio via `UI_VISIBILITY` (preservando código); segmentado para Corporate na UI; marca atualizada para `Rentabilidade Corporate`.
+  * tests/harness/simulator-input.test.ts & feature_list.json: adicionado teste para `VISIBLE_SEGMENT_OPTIONS`/`VISIBLE_SIMULATOR_PRESETS`/`UI_VISIBILITY` e registrada `FEAT-18`.
+- Próxima verificação: `npm run harness`, `npm run build` e verificação `git diff --stat src/engine/` vazio antes do commit.
+==========================================================

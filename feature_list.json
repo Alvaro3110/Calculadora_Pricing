@@ -191,5 +191,19 @@
       "npm run harness e npm run build executam com saída 0 e src/engine/ permanece intocado"
     ],
     "passes": true
+  },
+  {
+    "id": "FEAT-18",
+    "category": "ui",
+    "title": "Parâmetros pesquisáveis, Rating sem PD lateral, modo Corporate-only, ocultação de Portfólio/Auditoria no sidebar e nome Rentabilidade Corporate",
+    "acceptance_criteria": [
+      "Produto, Rating Interno, Rating Garantidor e Tipos de Garantia usam seletor com busca instantânea (@shadcn/popover) e sem truncamento horizontal",
+      "Rating Interno e Rating Garantidor exibem exclusivamente o rating sem mostrar PD ao lado",
+      "Portfólio e Auditoria ocultos no sidebar via UI_VISIBILITY sem deletar páginas/código e com botão Enviar para Portfólio oculto no simulador",
+      "Segmento exibe apenas Corporate na UI mantendo todos os segmentos e presets preservados no domínio",
+      "Nome institucional atualizado para Rentabilidade Corporate mantendo o logo Bradesco",
+      "npm run harness e npm run build executam com saída 0 e src/engine/ permanece intocado"
+    ],
+    "passes": true
   }
 ]

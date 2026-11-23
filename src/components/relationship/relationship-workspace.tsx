@@ -35,11 +35,12 @@ import {
 } from '@/engine/pnl-and-returns';
 import type { AmortizationSystem } from '@/engine/schedule';
 import type { SegmentName } from '@/engine/types';
+import { UI_VISIBILITY } from '@/lib/ui-visibility';
 import {
   AMORTIZATION_OPTIONS,
   CREDIT_PRODUCTS,
   RATING_OPTIONS,
-  SEGMENT_OPTIONS,
+  VISIBLE_SEGMENT_OPTIONS,
   formatCompactCurrency,
   formatCurrency,
   formatPercent,
@@ -532,7 +533,12 @@ export function RelationshipWorkspace() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {CLIENT_PRESETS.map((preset) => {
+          {(UI_VISIBILITY.corporateOnly
+            ? CLIENT_PRESETS.filter(
+                (p) => p.portfolio.segmentLabel === 'Corporate'
+              )
+            : CLIENT_PRESETS
+          ).map((preset) => {
             const active = clientPortfolio.presetId === preset.id;
             return (
               <Button
@@ -928,7 +934,7 @@ export function RelationshipWorkspace() {
                     <SelectValue>{newOpForm.segment}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {SEGMENT_OPTIONS.map((seg) => (
+                    {VISIBLE_SEGMENT_OPTIONS.map((seg) => (
                       <SelectItem key={seg} value={seg}>
                         {seg} ({oracleData.segments[seg].default_model})
                       </SelectItem>

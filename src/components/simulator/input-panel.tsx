@@ -26,6 +26,10 @@ import {
 } from "@/components/simulator/accounting-input";
 import { IrregularAmortizationDialog } from "@/components/simulator/irregular-amortization-dialog";
 import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/components/simulator/searchable-select";
+import {
   AMORTIZATION_OPTIONS,
   CREDIT_PRODUCTS,
   CURRENCY_OPTIONS,
@@ -33,8 +37,8 @@ import {
   FINANCIAL_GUARANTEE_OPTIONS,
   INTEREST_FREQUENCY_OPTIONS,
   RATING_OPTIONS,
-  SEGMENT_OPTIONS,
-  SIMULATOR_PRESETS,
+  VISIBLE_SEGMENT_OPTIONS,
+  VISIBLE_SIMULATOR_PRESETS,
   formStateToOperationInput,
   formatCompactCurrency,
   formatPercent,
@@ -68,6 +72,113 @@ const RATING_BY_KEY = new Map(
 
 const NON_FINANCIAL_GUARANTEES = oracleData.non_financial_guarantees;
 
+const CURRENCY_LABELS: Record<string, string> = {
+  BRL: "BRL · Real",
+  USD: "USD · Dólar",
+  EUR: "EUR · Euro",
+  GBP: "GBP · Libra",
+  CHF: "CHF · Franco Suíço",
+  JPY: "JPY · Iene",
+};
+
+const PRODUCT_GROUP_ORDER = [
+  "Crédito & Capital de Giro",
+  "Comex & Mercado de Capitais",
+  "Fianças",
+  "Derivativos & Estruturados",
+  "Longo Prazo, Agro & Imobiliário",
+  "Outros Produtos",
+] as const;
+
+function getProductGroup(name: string): string {
+  if (
+    name === "Derivativo" ||
+    name.includes("+ Derivativo") ||
+    name.includes("Estruturad")
+  ) {
+    return "Derivativos & Estruturados";
+  }
+  if (name.startsWith("Fiança")) {
+    return "Fianças";
+  }
+  if (
+    [
+      "ACC",
+      "Comex",
+      "Carta de Crédito (Créditos documentários)",
+      "Debentures / Nota Promissória",
+      "FRN",
+      "Internegócio Uruguai",
+    ].includes(name)
+  ) {
+    return "Comex & Mercado de Capitais";
+  }
+  if (
+    [
+      "BNDES",
+      "FINAME Materiais",
+      "CPR",
+      "NCE",
+      "Leasing",
+      "Plano Empresário / Imobiliário",
+      "Rural",
+      "Ciclo Estendido (Negócios Imobiliário)",
+    ].includes(name)
+  ) {
+    return "Longo Prazo, Agro & Imobiliário";
+  }
+  return "Crédito & Capital de Giro";
+}
+
+const PRODUCT_SELECT_OPTIONS: SearchableSelectOption[] = [...CREDIT_PRODUCTS]
+  .sort((a, b) => {
+    const ga = PRODUCT_GROUP_ORDER.indexOf(
+      getProductGroup(a) as (typeof PRODUCT_GROUP_ORDER)[number]
+    );
+    const gb = PRODUCT_GROUP_ORDER.indexOf(
+      getProductGroup(b) as (typeof PRODUCT_GROUP_ORDER)[number]
+    );
+    if (ga !== gb) return ga - gb;
+    return a.localeCompare(b, "pt-BR");
+  })
+  .map((prod) => ({
+    value: prod,
+    label: prod,
+    group: getProductGroup(prod),
+  }));
+
+const RATING_SELECT_OPTIONS: SearchableSelectOption[] = RATING_OPTIONS.map(
+  (r) => {
+    const key = r.toFixed(1);
+    return {
+      value: key,
+      label: key,
+    };
+  }
+);
+
+const FINANCIAL_GUARANTEE_SELECT_OPTIONS: SearchableSelectOption[] =
+  FINANCIAL_GUARANTEE_OPTIONS.map((opt) => ({
+    value: opt.name,
+    label: opt.name,
+    badge: `HC ${(opt.haircut * 100).toLocaleString("pt-BR", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })}%`,
+  }));
+
+const NON_FINANCIAL_GUARANTEE_SELECT_OPTIONS: SearchableSelectOption[] = [
+  { value: "Nenhuma", label: "Nenhuma" },
+  ...NON_FINANCIAL_GUARANTEES.map((g) => ({
+    value: g.name,
+    label: g.name,
+    badge: `LGD ${(g.lgd * 100).toLocaleString("pt-BR", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })}%`,
+  })),
+];
+
 // PTAX EUR extraído da aba PTAX_COE_PROXY (2ª entrada da tabela currencies do Oracle: 6,437672 BRL/EUR)
 const PTAX_EUR_BRL = Object.values(oracleData.currencies)[1] ?? 6.437672;
 
@@ -92,13 +203,13 @@ const SECTION_HEADER_CLS =
   "flex items-center justify-between rounded-md bg-muted/60 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-foreground";
 
 const KV_ROW_CLS =
-  "grid grid-cols-[1fr_180px] items-center gap-2 border-b border-border/40 py-1.5";
+  "grid grid-cols-1 items-center gap-1.5 border-b border-border/40 py-2 sm:grid-cols-[minmax(135px,0.85fr)_minmax(240px,1.15fr)] sm:gap-3";
 
 const EDITABLE_INPUT_CLS =
-  "h-8 w-full border-amber-300/60 bg-amber-50/70 text-right font-mono text-xs tabular-nums dark:border-amber-700/50 dark:bg-amber-950/20";
+  "h-9 w-full border-input bg-background text-right font-mono text-xs tabular-nums shadow-2xs transition-colors hover:border-foreground/30 focus-visible:border-[#CC092F] focus-visible:ring-[#CC092F]/15 dark:bg-card";
 
 const EDITABLE_SELECT_CLS =
-  "h-8 w-full border-amber-300/60 bg-amber-50/70 text-xs dark:border-amber-700/50 dark:bg-amber-950/20";
+  "h-9 data-[size=default]:h-9 w-full border-input bg-background text-xs shadow-2xs transition-colors hover:border-foreground/30 focus-visible:border-[#CC092F] focus-visible:ring-[#CC092F]/15 dark:bg-card";
 
 const DERIVED_VALUE_CLS =
   "truncate text-right text-xs font-medium tabular-nums text-muted-foreground";
@@ -211,7 +322,6 @@ export function SimulatorInputPanel({
     React.useState<string>("Nenhuma");
 
   const segmentConfig = oracleData.segments[value.segment];
-  const currentRatingPd = getRatingPd(value.rating, value.segment);
   const guarantorPd = getRatingPd(
     value.personalGuarantee.guarantorRating,
     value.segment
@@ -341,7 +451,7 @@ export function SimulatorInputPanel({
   }
 
   function handleSelectPreset(presetId: string) {
-    const found = SIMULATOR_PRESETS.find((p) => p.id === presetId);
+    const found = VISIBLE_SIMULATOR_PRESETS.find((p) => p.id === presetId);
     if (!found) return;
     onChange({
       ...found.state,
@@ -474,11 +584,6 @@ export function SimulatorInputPanel({
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="inline-block size-2.5 rounded-xs border border-amber-400/80 bg-amber-100 dark:bg-amber-950/60" />
-                Editável
-              </span>
-
               {onReset && (
                 <Button
                   type="button"
@@ -501,7 +606,7 @@ export function SimulatorInputPanel({
               Cenários Rápidos:
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
-              {SIMULATOR_PRESETS.map((preset) => {
+              {VISIBLE_SIMULATOR_PRESETS.map((preset) => {
                 const isSelected = value.presetId === preset.id;
                 return (
                   <Button
@@ -511,7 +616,11 @@ export function SimulatorInputPanel({
                     variant={isSelected ? "default" : "outline"}
                     aria-pressed={isSelected}
                     onClick={() => handleSelectPreset(preset.id)}
-                    className="h-7 px-2.5 text-xs font-medium"
+                    className={
+                      isSelected
+                        ? "h-7 border-[#CC092F] bg-[#CC092F] px-2.5 text-xs font-medium text-white hover:bg-[#B8082A]"
+                        : "h-7 px-2.5 text-xs font-medium"
+                    }
                     title={preset.description}
                   >
                     {preset.label}
@@ -550,7 +659,7 @@ export function SimulatorInputPanel({
                     <SelectValue>{value.segment}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {SEGMENT_OPTIONS.map((seg) => (
+                    {VISIBLE_SEGMENT_OPTIONS.map((seg) => (
                       <SelectItem key={seg} value={seg} className="text-xs">
                         <span className="flex w-full items-center justify-between gap-2">
                           <span>{seg}</span>
@@ -565,66 +674,33 @@ export function SimulatorInputPanel({
               </KvRow>
 
               <KvRow label="Rating Interno" htmlFor="rating-select">
-                <Select
+                <SearchableSelect
+                  id="rating-select"
+                  layout="grid"
+                  mono
                   value={value.rating.toFixed(1)}
+                  options={RATING_SELECT_OPTIONS}
+                  searchPlaceholder="Buscar rating (ex: 6.0)..."
+                  emptyText="Nenhum rating encontrado"
                   onValueChange={(next) => {
-                    if (!next) return;
                     const parsed = Number.parseFloat(next);
                     if (Number.isFinite(parsed)) {
                       patch({ rating: parsed });
                     }
                   }}
-                >
-                  <SelectTrigger
-                    id="rating-select"
-                    className={`${EDITABLE_SELECT_CLS} font-mono tabular-nums`}
-                  >
-                    <SelectValue>
-                      {value.rating.toFixed(1)} ·{" "}
-                      {formatPercent(currentRatingPd, 2)}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {RATING_OPTIONS.map((r) => {
-                      const key = r.toFixed(1);
-                      const pd = getRatingPd(r, value.segment);
-                      return (
-                        <SelectItem
-                          key={key}
-                          value={key}
-                          className="font-mono text-xs tabular-nums"
-                        >
-                          {key} — PD {formatPercent(pd, 2)}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
+                />
               </KvRow>
 
               <KvRow label="Produto" htmlFor="product-select">
-                <Select
+                <SearchableSelect
+                  id="product-select"
+                  layout="list"
                   value={value.product}
-                  onValueChange={(next) => {
-                    if (next) handleProductChange(next);
-                  }}
-                >
-                  <SelectTrigger
-                    id="product-select"
-                    className={EDITABLE_SELECT_CLS}
-                  >
-                    <SelectValue className="truncate">
-                      {value.product}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CREDIT_PRODUCTS.map((prod) => (
-                      <SelectItem key={prod} value={prod} className="text-xs">
-                        {prod}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={PRODUCT_SELECT_OPTIONS}
+                  searchPlaceholder="Buscar produto (ex: Giro, Fiança, Debenture)..."
+                  emptyText="Nenhum produto encontrado"
+                  onValueChange={handleProductChange}
+                />
               </KvRow>
 
               <KvRow label="Faturamento (BRL)" htmlFor="turnover-brl-input">
@@ -729,7 +805,7 @@ export function SimulatorInputPanel({
                         value={cur}
                         className="font-mono text-xs"
                       >
-                        {cur}
+                        {CURRENCY_LABELS[cur] ?? cur}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1014,40 +1090,17 @@ export function SimulatorInputPanel({
                       {slot.enabled && (
                         <div className="mt-2 space-y-0.5">
                           <KvRow label="Tipo" htmlFor={`fg-type-${slotIndex}`}>
-                            <Select
+                            <SearchableSelect
+                              id={`fg-type-${slotIndex}`}
+                              layout="list"
                               value={slot.name}
-                              onValueChange={(next) => {
-                                if (next)
-                                  updateGuaranteeSlot(slotIndex, {
-                                    name: next,
-                                  });
-                              }}
-                            >
-                              <SelectTrigger
-                                id={`fg-type-${slotIndex}`}
-                                className={EDITABLE_SELECT_CLS}
-                              >
-                                <SelectValue className="truncate">
-                                  {slot.name}
-                                </SelectValue>
-                              </SelectTrigger>
-                              <SelectContent>
-                                {FINANCIAL_GUARANTEE_OPTIONS.map((opt) => (
-                                  <SelectItem
-                                    key={opt.name}
-                                    value={opt.name}
-                                    className="text-xs"
-                                  >
-                                    <span className="flex w-full items-center justify-between gap-2">
-                                      <span>{opt.name}</span>
-                                      <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                                        HC {formatPercent(opt.haircut, 0)}
-                                      </span>
-                                    </span>
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                              options={FINANCIAL_GUARANTEE_SELECT_OPTIONS}
+                              searchPlaceholder="Buscar tipo de garantia..."
+                              emptyText="Nenhuma garantia encontrada"
+                              onValueChange={(next) =>
+                                updateGuaranteeSlot(slotIndex, { name: next })
+                              }
+                            />
                           </KvRow>
 
                           <KvRow
@@ -1092,7 +1145,7 @@ export function SimulatorInputPanel({
                                     value={cur}
                                     className="font-mono text-xs"
                                   >
-                                    {cur}
+                                    {CURRENCY_LABELS[cur] ?? cur}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
@@ -1183,12 +1236,17 @@ export function SimulatorInputPanel({
                     </KvRow>
 
                     <KvRow label="Rating Garantidor" htmlFor="pg-rating-select">
-                      <Select
+                      <SearchableSelect
+                        id="pg-rating-select"
+                        layout="grid"
+                        mono
                         value={value.personalGuarantee.guarantorRating.toFixed(
                           1
                         )}
+                        options={RATING_SELECT_OPTIONS}
+                        searchPlaceholder="Buscar rating (ex: 7.5)..."
+                        emptyText="Nenhum rating encontrado"
                         onValueChange={(next) => {
-                          if (!next) return;
                           const parsed = Number.parseFloat(next);
                           if (Number.isFinite(parsed)) {
                             patch({
@@ -1199,31 +1257,7 @@ export function SimulatorInputPanel({
                             });
                           }
                         }}
-                      >
-                        <SelectTrigger
-                          id="pg-rating-select"
-                          className={`${EDITABLE_SELECT_CLS} font-mono tabular-nums`}
-                        >
-                          <SelectValue>
-                            {value.personalGuarantee.guarantorRating.toFixed(1)}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {RATING_OPTIONS.map((r) => {
-                            const key = r.toFixed(1);
-                            const pd = getRatingPd(r, value.segment);
-                            return (
-                              <SelectItem
-                                key={key}
-                                value={key}
-                                className="font-mono text-xs tabular-nums"
-                              >
-                                {key} — PD {formatPercent(pd, 2)}
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
+                      />
                     </KvRow>
 
                     <KvRow label="PD do Garantidor">
@@ -1247,35 +1281,15 @@ export function SimulatorInputPanel({
                   label="Tipo Não Financeira"
                   htmlFor="non-fin-guarantee-select"
                 >
-                  <Select
+                  <SearchableSelect
+                    id="non-fin-guarantee-select"
+                    layout="list"
                     value={nonFinGuaranteeName}
-                    onValueChange={(next) => {
-                      if (next) setNonFinGuaranteeName(next);
-                    }}
-                  >
-                    <SelectTrigger
-                      id="non-fin-guarantee-select"
-                      className={EDITABLE_SELECT_CLS}
-                    >
-                      <SelectValue className="truncate">
-                        {nonFinGuaranteeName}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Nenhuma" className="text-xs">
-                        Nenhuma
-                      </SelectItem>
-                      {NON_FINANCIAL_GUARANTEES.map((g) => (
-                        <SelectItem
-                          key={g.name}
-                          value={g.name}
-                          className="text-xs"
-                        >
-                          {g.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    options={NON_FINANCIAL_GUARANTEE_SELECT_OPTIONS}
+                    searchPlaceholder="Buscar garantia não financeira..."
+                    emptyText="Nenhuma garantia encontrada"
+                    onValueChange={setNonFinGuaranteeName}
+                  />
                 </KvRow>
 
                 {selectedNonFinGuarantee && (

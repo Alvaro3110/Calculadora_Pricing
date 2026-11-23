@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { APP_BRAND_NAME } from "@/lib/ui-visibility";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,8 +19,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "CalcRent Corporate — Precificação & Rentabilidade",
-    template: "%s | CalcRent Corporate",
+    default: `${APP_BRAND_NAME} — Bradesco`,
+    template: `%s | ${APP_BRAND_NAME}`,
   },
   description:
     "Terminal institucional de precificação e rentabilidade ajustada ao risco de crédito (RoRWA, ROAE, RORAC, EVA, Basileia III IRB/STD e SA-CCR).",
