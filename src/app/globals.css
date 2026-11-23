@@ -49,38 +49,38 @@
 }
 
 :root {
-  --background: oklch(0.985 0.002 247.858);
-  --foreground: oklch(0.145 0.008 256.848);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.008 256.848);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.008 256.848);
-  --primary: oklch(0.205 0.015 256.848);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0.004 247.858);
-  --secondary-foreground: oklch(0.205 0.015 256.848);
-  --muted: oklch(0.955 0.004 247.858);
-  --muted-foreground: oklch(0.5 0.012 256.848);
-  --accent: oklch(0.945 0.006 247.858);
-  --accent-foreground: oklch(0.18 0.012 256.848);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.006 247.858);
-  --input: oklch(0.9 0.006 247.858);
-  --ring: oklch(0.65 0.015 256.848);
-  --chart-1: oklch(0.55 0.16 160);
-  --chart-2: oklch(0.52 0.17 250);
-  --chart-3: oklch(0.68 0.16 75);
-  --chart-4: oklch(0.56 0.17 300);
-  --chart-5: oklch(0.58 0.2 25);
+  --background: #F5F6F8;
+  --foreground: #111827;
+  --card: #FFFFFF;
+  --card-foreground: #111827;
+  --popover: #FFFFFF;
+  --popover-foreground: #111827;
+  --primary: #CC092F;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F3F4F6;
+  --secondary-foreground: #111827;
+  --muted: #F1F3F5;
+  --muted-foreground: #4B5563;
+  --accent: #FEF2F4;
+  --accent-foreground: #990724;
+  --destructive: #B91C1C;
+  --border: #E5E7EB;
+  --input: #D1D5DB;
+  --ring: #CC092F;
+  --chart-1: #059669;
+  --chart-2: #1D4ED8;
+  --chart-3: #D97706;
+  --chart-4: #4F46E5;
+  --chart-5: #CC092F;
   --radius: 0.5rem;
-  --sidebar: oklch(0.97 0.003 247.858);
-  --sidebar-foreground: oklch(0.18 0.01 256.848);
-  --sidebar-primary: oklch(0.205 0.015 256.848);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.935 0.006 247.858);
-  --sidebar-accent-foreground: oklch(0.145 0.008 256.848);
-  --sidebar-border: oklch(0.9 0.006 247.858);
-  --sidebar-ring: oklch(0.65 0.015 256.848);
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #1F2937;
+  --sidebar-primary: #CC092F;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FEF2F4;
+  --sidebar-accent-foreground: #CC092F;
+  --sidebar-border: #E5E7EB;
+  --sidebar-ring: #CC092F;
 }
 
 .dark {

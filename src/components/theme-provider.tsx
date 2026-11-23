@@ -5,7 +5,7 @@ import * as React from "react";
 export type Theme = "dark" | "light";
 
 const THEME_STORAGE_KEY = "calcrent-corporate-theme";
-const DEFAULT_THEME: Theme = "dark";
+const DEFAULT_THEME: Theme = "light";
 
 const listeners = new Set<() => void>();
 

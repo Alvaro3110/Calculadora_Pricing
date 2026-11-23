@@ -123,7 +123,7 @@ export function SimulatorWorkspace() {
       {/* Stepper de 2 Etapas */}
       <nav
         aria-label="Etapas do Simulador"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 shadow-xs"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 shadow-none"
       >
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Button
@@ -134,7 +134,9 @@ export function SimulatorWorkspace() {
             aria-current={isInputStep ? "step" : undefined}
             className={cn(
               "h-8 gap-2 whitespace-nowrap text-xs font-medium",
-              !isInputStep && "text-muted-foreground hover:text-foreground"
+              isInputStep
+                ? "bg-[#CC092F] text-white hover:bg-[#B8082A]"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Badge
@@ -142,8 +144,8 @@ export function SimulatorWorkspace() {
               className={cn(
                 "flex size-5 items-center justify-center rounded-full p-0 font-numeric text-[11px] tabular-nums",
                 isInputStep
-                  ? "bg-primary-foreground/20 text-primary-foreground"
-                  : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                  ? "border-transparent bg-white/20 text-white"
+                  : "border-emerald-600/35 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-400"
               )}
             >
               {isResultsStep ? <Check className="size-3" /> : "1"}
@@ -164,15 +166,18 @@ export function SimulatorWorkspace() {
             aria-current={isResultsStep ? "step" : undefined}
             className={cn(
               "h-8 gap-2 whitespace-nowrap text-xs font-medium",
-              !isResultsStep && "text-muted-foreground hover:text-foreground"
+              isResultsStep
+                ? "bg-[#CC092F] text-white hover:bg-[#B8082A]"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Badge
               variant={isResultsStep ? "secondary" : "outline"}
               className={cn(
                 "flex size-5 items-center justify-center rounded-full p-0 font-numeric text-[11px] tabular-nums",
-                isResultsStep &&
-                  "bg-primary-foreground/20 text-primary-foreground"
+                isResultsStep
+                  ? "border-transparent bg-white/20 text-white"
+                  : "border-border bg-muted/60 text-muted-foreground"
               )}
             >
               2

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -104,20 +105,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider defaultOpen>
       <Sidebar variant="sidebar" collapsible="icon">
-        <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3">
+        <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2">
           <Link
             href="/"
-            className="flex items-center gap-2.5 overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            className="flex items-center gap-2.5 overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:justify-center"
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground shadow-xs">
+            <div className="hidden size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground shadow-xs group-data-[collapsible=icon]:flex">
               <Building2 className="size-4" />
             </div>
-            <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-              <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">
+            <div className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
+              <Image
+                src="/bradesco-logo.svg"
+                alt="Bradesco"
+                width={96}
+                height={18}
+                unoptimized
+                className="h-[18px] w-auto dark:hidden"
+              />
+              <Image
+                src="/bradesco-logo-white.svg"
+                alt="Bradesco"
+                width={96}
+                height={18}
+                unoptimized
+                className="hidden h-[18px] w-auto dark:block"
+              />
+              <span className="truncate font-mono text-[10px] tracking-wider text-sidebar-foreground/65 uppercase">
                 CalcRent Corporate
-              </span>
-              <span className="truncate font-mono text-[10px] tracking-wider text-sidebar-foreground/60 uppercase">
-                Credit Pricing Terminal
               </span>
             </div>
           </Link>
@@ -140,6 +154,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <SidebarMenuButton
                         isActive={isActive}
                         tooltip={item.title}
+                        className="data-active:border-l-2 data-active:border-l-[#CC092F] data-active:font-semibold"
                         render={<Link href={item.href} />}
                       >
                         <Icon />
@@ -194,23 +209,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </Sidebar>
 
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-t-2 border-b border-t-[#CC092F] border-b-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/85">
           <div className="flex min-w-0 items-center gap-2.5">
             <SidebarTrigger
               className="-ml-1"
               aria-label="Alternar navegação lateral"
             />
             <Separator orientation="vertical" className="h-4" />
+            <Link
+              href="/"
+              aria-label="Bradesco — CalcRent Corporate"
+              className="hidden shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex"
+            >
+              <Image
+                src="/bradesco-logo.svg"
+                alt="Bradesco"
+                width={108}
+                height={20}
+                unoptimized
+                className="h-4 w-auto dark:hidden"
+              />
+              <Image
+                src="/bradesco-logo-white.svg"
+                alt="Bradesco"
+                width={108}
+                height={20}
+                unoptimized
+                className="hidden h-4 w-auto dark:block"
+              />
+            </Link>
+            <Separator
+              orientation="vertical"
+              className="hidden h-4 sm:block"
+            />
             <nav
               aria-label="Breadcrumb"
               className="flex min-w-0 items-center gap-2 text-sm"
             >
-              <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
+              <span className="hidden text-xs font-medium text-muted-foreground md:inline">
                 CalcRent Corporate
               </span>
               <span
                 aria-hidden="true"
-                className="hidden text-xs text-muted-foreground/50 sm:inline"
+                className="hidden text-xs text-muted-foreground/50 md:inline"
               >
                 /
               </span>
