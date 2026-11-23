@@ -9,4 +9,8 @@ export const UI_VISIBILITY = {
   showPortfolio: false,
   showAudit: false,
   corporateOnly: true,
+  /** Card "Parâmetros da Operação" com selo de abordagem, Reset e Cenários Rápidos. */
+  showQuickScenarios: false,
+  /** Linhas avançadas do Cadastro: Large Corporate, Pymes (SME), Porte, Classificação, é MRG? e Faturamento em EUR. */
+  showAdvancedRegistration: false,
 } as const;

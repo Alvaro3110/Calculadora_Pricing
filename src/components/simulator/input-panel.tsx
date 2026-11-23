@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import oracleData from "@/data/oracle-tables.json";
+import { UI_VISIBILITY } from "@/lib/ui-visibility";
 import { resolveRwaApproach } from "@/engine/calculator";
 import {
   calculateDerivativeEAD,
@@ -203,7 +204,7 @@ const SECTION_HEADER_CLS =
   "flex items-center justify-between rounded-md bg-muted/60 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-foreground";
 
 const KV_ROW_CLS =
-  "grid grid-cols-1 items-center gap-1.5 border-b border-border/40 py-2 sm:grid-cols-[minmax(135px,0.85fr)_minmax(240px,1.15fr)] sm:gap-3";
+  "grid grid-cols-1 items-center gap-1.5 border-b border-border/40 py-2 @sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @sm:gap-3";
 
 const EDITABLE_INPUT_CLS =
   "h-9 w-full border-input bg-background text-right font-mono text-xs tabular-nums shadow-2xs transition-colors hover:border-foreground/30 focus-visible:border-[#CC092F] focus-visible:ring-[#CC092F]/15 dark:bg-card";
@@ -567,6 +568,7 @@ export function SimulatorInputPanel({
       {/* ─────────────────────────────────────────────────────────────────── */}
       {/* CABEÇALHO & CENÁRIOS RÁPIDOS (5 BOTÕES EM LINHA HORIZONTAL)         */}
       {/* ─────────────────────────────────────────────────────────────────── */}
+      {UI_VISIBILITY.showQuickScenarios && (
       <Card className="gap-0 py-0">
         <CardContent className="space-y-3 px-4 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -631,16 +633,17 @@ export function SimulatorInputPanel({
           </div>
         </CardContent>
       </Card>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────────── */}
       {/* GRID 2 COLUNAS LARGAS NO DESKTOP                                    */}
       {/* ─────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         {/* ═══════════════════════════════════════════════════════════════ */}
         {/* COLUNA ESQUERDA: CADASTRO → PRECIFICAÇÃO → FLUXO                */}
         {/* ═══════════════════════════════════════════════════════════════ */}
-        <Card className="gap-0 py-0">
-          <CardContent className="space-y-5 p-4">
+        <Card className="min-w-0 gap-0 py-0">
+          <CardContent className="@container space-y-5 p-4">
             {/* SEÇÃO 1: CADASTRO */}
             <section className="space-y-0.5" aria-label="Cadastro">
               <SectionHeader title="Cadastro" />
@@ -715,6 +718,8 @@ export function SimulatorInputPanel({
                 />
               </KvRow>
 
+              {UI_VISIBILITY.showAdvancedRegistration && (
+                <>
               <KvRow
                 label="Large Corporate (> 500M EUR)"
                 htmlFor="large-corp-switch"
@@ -779,6 +784,8 @@ export function SimulatorInputPanel({
                   {formatEurCompact(derivedTurnoverEur)}
                 </span>
               </KvRow>
+                </>
+              )}
             </section>
 
             {/* SEÇÃO 2: PRECIFICAÇÃO */}
@@ -1001,8 +1008,8 @@ export function SimulatorInputPanel({
         {/* ═══════════════════════════════════════════════════════════════ */}
         {/* COLUNA DIREITA: GARANTIAS → RECEITA LIVRE DE RISCO → SA-CCR     */}
         {/* ═══════════════════════════════════════════════════════════════ */}
-        <Card className="gap-0 py-0">
-          <CardContent className="space-y-5 p-4">
+        <Card className="min-w-0 gap-0 py-0">
+          <CardContent className="@container space-y-5 p-4">
             {/* SEÇÃO 4: GARANTIAS */}
             <section className="space-y-3" aria-label="Garantias">
               <SectionHeader
@@ -1622,15 +1629,30 @@ export function SimulatorInputPanel({
               </p>
             </div>
 
-            <Button
-              type="button"
-              size="default"
-              onClick={onCalculate}
-              className="w-full shrink-0 gap-2 font-semibold sm:w-auto"
-            >
-              Calcular Rentabilidade
-              <ArrowRight className="size-4" />
-            </Button>
+            <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+              {onReset && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="default"
+                  onClick={onReset}
+                  title="Restaurar padrão"
+                  className="gap-1.5 text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="size-3.5" />
+                  Reset
+                </Button>
+              )}
+              <Button
+                type="button"
+                size="default"
+                onClick={onCalculate}
+                className="flex-1 shrink-0 gap-2 font-semibold sm:flex-none"
+              >
+                Calcular Rentabilidade
+                <ArrowRight className="size-4" />
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
