@@ -50,16 +50,16 @@ const STAGE_X = {
 } as const;
 
 const COLORS = {
-  mob: '#3B82F6',
-  remK: '#818CF8',
-  coi: '#F59E0B',
-  pdd: '#94A3B8',
-  baiRemK: '#A855F7',
-  taxes: '#FB7185',
-  bdi: '#10B981',
-  coe: '#EF4444',
-  evaPos: '#34D399',
-  evaNeg: '#EF4444',
+  mob: '#2563EB',
+  remK: '#4F46E5',
+  coi: '#D97706',
+  pdd: '#64748B',
+  baiRemK: '#7C3AED',
+  taxes: '#E11D48',
+  bdi: '#059669',
+  coe: '#DC2626',
+  evaPos: '#10B981',
+  evaNeg: '#DC2626',
 } as const;
 
 type SankeyNodeId =
@@ -896,7 +896,7 @@ export function DreSankey({ result }: DreSankeyProps) {
             x={anchorX}
             y={baseY}
             textAnchor="end"
-            fill="var(--foreground)"
+            className="fill-foreground"
             fontSize={10.5}
             fontWeight={600}
           >
@@ -906,7 +906,7 @@ export function DreSankey({ result }: DreSankeyProps) {
             x={anchorX}
             y={baseY + 13}
             textAnchor="end"
-            fill="var(--muted-foreground)"
+            className="fill-muted-foreground"
             fontSize={9.5}
             style={{ fontVariantNumeric: 'tabular-nums' }}
           >
@@ -928,7 +928,7 @@ export function DreSankey({ result }: DreSankeyProps) {
           x={textX}
           y={midY - 2}
           textAnchor={anchor}
-          fill={node.dashed ? COLORS.evaNeg : 'var(--foreground)'}
+          className={node.dashed ? 'fill-rose-700 dark:fill-rose-400' : 'fill-foreground'}
           fontSize={10.5}
           fontWeight={600}
         >
@@ -938,7 +938,7 @@ export function DreSankey({ result }: DreSankeyProps) {
           x={textX}
           y={midY + 11}
           textAnchor={anchor}
-          fill={node.dashed ? COLORS.evaNeg : 'var(--muted-foreground)'}
+          className={node.dashed ? 'fill-rose-600 dark:fill-rose-400' : 'fill-muted-foreground'}
           fontSize={9.5}
           style={{ fontVariantNumeric: 'tabular-nums' }}
         >
@@ -949,13 +949,13 @@ export function DreSankey({ result }: DreSankeyProps) {
   };
 
   return (
-    <Card>
+    <Card className="border border-border bg-card shadow-none ring-0">
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="space-y-0.5">
             <div className="flex items-center gap-1.5">
               <GitFork className="size-4 text-muted-foreground" />
-              <CardTitle className="text-sm font-semibold">
+              <CardTitle className="text-sm font-semibold text-foreground">
                 Fluxo Sankey do DRE Total Acumulado
               </CardTitle>
             </div>
@@ -970,7 +970,7 @@ export function DreSankey({ result }: DreSankeyProps) {
             {metrics.isDeficit ? (
               <Badge
                 variant="outline"
-                className="gap-1 border-rose-500/40 bg-rose-500/12 font-numeric text-[11px] text-rose-700 tabular-nums dark:text-rose-400"
+                className="gap-1 border-rose-200 bg-rose-50 font-numeric text-[11px] text-rose-800 tabular-nums dark:border-rose-500/40 dark:bg-rose-500/12 dark:text-rose-400"
               >
                 <TrendingDown className="size-3" />
                 Déficit de Capital: {formatCurrency(metrics.eva, currency)}
@@ -978,7 +978,7 @@ export function DreSankey({ result }: DreSankeyProps) {
             ) : (
               <Badge
                 variant="outline"
-                className="gap-1 border-emerald-500/40 bg-emerald-500/12 font-numeric text-[11px] text-emerald-700 tabular-nums dark:text-emerald-400"
+                className="gap-1 border-emerald-200 bg-emerald-50 font-numeric text-[11px] text-emerald-800 tabular-nums dark:border-emerald-500/40 dark:bg-emerald-500/12 dark:text-emerald-400"
               >
                 <TrendingUp className="size-3" />
                 Criação de Valor: +{formatCurrency(metrics.eva, currency)}
@@ -986,7 +986,7 @@ export function DreSankey({ result }: DreSankeyProps) {
             )}
             <Badge
               variant="secondary"
-              className="font-numeric text-[11px] tabular-nums"
+              className="border border-border bg-muted/60 font-numeric text-[11px] text-foreground tabular-nums"
             >
               % sobre MOB + RemK
             </Badge>
@@ -1003,9 +1003,9 @@ export function DreSankey({ result }: DreSankeyProps) {
             'flex min-h-[42px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-lg border px-3 py-2 text-xs transition-colors',
             hovered
               ? hovered.dashed
-                ? 'border-rose-500/40 bg-rose-500/[0.07]'
-                : 'border-border bg-muted/55'
-              : 'border-border/70 bg-muted/30'
+                ? 'border-rose-300 bg-rose-50/80 dark:border-rose-500/40 dark:bg-rose-500/[0.08]'
+                : 'border-border bg-muted/65'
+              : 'border-border bg-muted/35'
           )}
         >
           {hovered ? (
@@ -1073,7 +1073,7 @@ export function DreSankey({ result }: DreSankeyProps) {
 
         {/* Diagrama SVG Responsivo */}
         {layout.hasData ? (
-          <div className="w-full overflow-hidden rounded-lg border border-border/60 bg-background/40 px-2 py-2">
+          <div className="w-full overflow-hidden rounded-lg border border-border bg-card px-2 py-2 dark:bg-background/40">
             <svg
               viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
               className="h-auto w-full select-none"
@@ -1103,7 +1103,7 @@ export function DreSankey({ result }: DreSankeyProps) {
                   x={STAGE_X.s1 + NODE_W / 2}
                   y={HEADER_Y}
                   textAnchor="middle"
-                  fill="var(--muted-foreground)"
+                  className="fill-muted-foreground"
                   fontSize={9.5}
                   fontWeight={600}
                   letterSpacing="0.06em"
@@ -1114,7 +1114,7 @@ export function DreSankey({ result }: DreSankeyProps) {
                   x={STAGE_X.s2 + NODE_W / 2}
                   y={HEADER_Y}
                   textAnchor="middle"
-                  fill="var(--muted-foreground)"
+                  className="fill-muted-foreground"
                   fontSize={9.5}
                   fontWeight={600}
                   letterSpacing="0.06em"
@@ -1125,7 +1125,7 @@ export function DreSankey({ result }: DreSankeyProps) {
                   x={STAGE_X.s3 + NODE_W / 2}
                   y={HEADER_Y}
                   textAnchor="middle"
-                  fill="var(--muted-foreground)"
+                  className="fill-muted-foreground"
                   fontSize={9.5}
                   fontWeight={600}
                   letterSpacing="0.06em"
@@ -1136,7 +1136,7 @@ export function DreSankey({ result }: DreSankeyProps) {
                   x={STAGE_X.s4 + NODE_W / 2}
                   y={HEADER_Y}
                   textAnchor="middle"
-                  fill="var(--muted-foreground)"
+                  className="fill-muted-foreground"
                   fontSize={9.5}
                   fontWeight={600}
                   letterSpacing="0.06em"
@@ -1150,7 +1150,7 @@ export function DreSankey({ result }: DreSankeyProps) {
                   y2={28}
                   stroke="var(--border)"
                   strokeWidth={1}
-                  strokeOpacity={0.6}
+                  strokeOpacity={0.9}
                 />
               </g>
 
@@ -1162,15 +1162,15 @@ export function DreSankey({ result }: DreSankeyProps) {
                     hovered?.kind === 'link' && hovered.id === link.id;
                   const fillOpacity = link.dashed
                     ? isExact
-                      ? 0.36
+                      ? 0.42
                       : highlighted
-                        ? 0.22
-                        : 0.08
+                        ? 0.25
+                        : 0.09
                     : isExact
-                      ? 0.56
+                      ? 0.62
                       : highlighted
-                        ? 0.36
-                        : 0.1;
+                        ? 0.42
+                        : 0.14;
 
                   return (
                     <g
@@ -1278,7 +1278,7 @@ export function DreSankey({ result }: DreSankeyProps) {
 
         {/* Aviso explicativo quando EVA < 0 */}
         {metrics.isDeficit && (
-          <div className="flex items-center gap-2 rounded-md border border-rose-500/30 bg-rose-500/[0.06] px-3 py-1.5 text-xs text-rose-700 dark:text-rose-300">
+          <div className="flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50/80 px-3 py-1.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/[0.06] dark:text-rose-300">
             <AlertTriangle className="size-3.5 shrink-0" />
             <span className="font-numeric tabular-nums">
               O BDI ({formatCurrency(metrics.bdi, currency)}) cobre{' '}
@@ -1320,7 +1320,7 @@ export function DreSankey({ result }: DreSankeyProps) {
               />
               COI + Impostos
             </div>
-            <div className="font-numeric font-semibold text-rose-600 tabular-nums dark:text-rose-400">
+            <div className="font-numeric font-semibold text-rose-700 tabular-nums dark:text-rose-400">
               {formatCurrency(-(metrics.coi + metrics.taxes), currency)}
             </div>
             <div className="font-numeric text-[10px] text-muted-foreground tabular-nums">
@@ -1367,7 +1367,7 @@ export function DreSankey({ result }: DreSankeyProps) {
               />
               Custo Capital (CoE)
             </div>
-            <div className="font-numeric font-semibold text-rose-600 tabular-nums dark:text-rose-400">
+            <div className="font-numeric font-semibold text-rose-700 tabular-nums dark:text-rose-400">
               {formatCurrency(-metrics.costOfCapital, currency)}
             </div>
             <div className="font-numeric text-[10px] text-muted-foreground tabular-nums">

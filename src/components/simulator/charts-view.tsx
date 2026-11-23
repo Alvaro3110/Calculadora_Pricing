@@ -95,7 +95,13 @@ function OrderedChartLegendContent({
     });
   }, [itemOrder, payload]);
 
-  return <ChartLegendContent payload={sortedPayload} {...props} />;
+  return (
+    <ChartLegendContent
+      payload={sortedPayload}
+      className="flex-wrap gap-x-4 gap-y-1 text-foreground/85"
+      {...props}
+    />
+  );
 }
 
 function renderCurrencyTooltipRow(
@@ -134,7 +140,7 @@ function renderCurrencyTooltipRow(
   );
 }
 
-export function SimulatorChartsView({ result }: SimulatorChartsViewProps) {
+export function MonthlyEvolutionChart({ result }: { result: OperationResult }) {
   const gradientPrefix = React.useId().replace(/:/g, '');
   const currency = result.resolvedParams.currency || 'BRL';
 
@@ -151,6 +157,165 @@ export function SimulatorChartsView({ result }: SimulatorChartsViewProps) {
     [result.monthly]
   );
 
+  const balGradId = `${gradientPrefix}-bal`;
+  const rwaGradId = `${gradientPrefix}-rwa`;
+  const capGradId = `${gradientPrefix}-cap`;
+
+  return (
+    <Card className="h-full justify-between border border-border bg-card shadow-none ring-0">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm font-semibold text-foreground">
+          Evolução Mensal · Saldo Devedor vs. RWA &amp; Capital
+        </CardTitle>
+        <CardDescription className="text-xs">
+          Trajetória mensal de exposição, RWA Total ({result.resolvedParams.approach}) e
+          Capital Regulatório (15%) ao longo de {result.monthly.length}{' '}
+          {result.monthly.length === 1 ? 'mês' : 'meses'}.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer
+          config={EVOLUTION_CHART_CONFIG}
+          className="aspect-auto h-[310px] w-full"
+        >
+          <AreaChart
+            data={monthlySeries}
+            margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient id={balGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="5%"
+                  stopColor="var(--color-beginningBalance)"
+                  stopOpacity={0.22}
+                />
+                <stop
+                  offset="95%"
+                  stopColor="var(--color-beginningBalance)"
+                  stopOpacity={0.02}
+                />
+              </linearGradient>
+              <linearGradient id={rwaGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="5%"
+                  stopColor="var(--color-rwaTotal)"
+                  stopOpacity={0.2}
+                />
+                <stop
+                  offset="95%"
+                  stopColor="var(--color-rwaTotal)"
+                  stopOpacity={0.02}
+                />
+              </linearGradient>
+              <linearGradient id={capGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop
+                  offset="5%"
+                  stopColor="var(--color-regCapital)"
+                  stopOpacity={0.22}
+                />
+                <stop
+                  offset="95%"
+                  stopColor="var(--color-regCapital)"
+                  stopOpacity={0.02}
+                />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--border)"
+              strokeDasharray="3 3"
+              strokeOpacity={0.95}
+            />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              minTickGap={24}
+              tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={6}
+              width={80}
+              tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+              tickFormatter={(val: number) => formatCompactCurrency(val)}
+            />
+            <ChartTooltip
+              cursor={{
+                stroke: 'var(--muted-foreground)',
+                strokeDasharray: '3 3',
+                strokeOpacity: 0.5,
+              }}
+              content={
+                <ChartTooltipContent
+                  className="border-border bg-card text-card-foreground shadow-md"
+                  labelFormatter={(_label, payload) => {
+                    const first = payload?.[0]?.payload as
+                      | { month?: number; year?: number }
+                      | undefined;
+                    if (first?.month !== undefined && first?.year !== undefined) {
+                      return (
+                        <span className="font-numeric font-semibold text-foreground tabular-nums">
+                          Mês {first.month} · Ano {first.year}
+                        </span>
+                      );
+                    }
+                    return String(_label ?? '');
+                  }}
+                  formatter={(value, name, item) =>
+                    renderCurrencyTooltipRow(
+                      value,
+                      name,
+                      item?.color,
+                      EVOLUTION_CHART_CONFIG,
+                      currency
+                    )
+                  }
+                />
+              }
+            />
+            <ChartLegend
+              content={<OrderedChartLegendContent itemOrder={EVOLUTION_LEGEND_ORDER} />}
+            />
+            <Area
+              type="monotone"
+              dataKey="beginningBalance"
+              stroke="var(--color-beginningBalance)"
+              fill={`url(#${balGradId})`}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+            <Area
+              type="monotone"
+              dataKey="rwaTotal"
+              stroke="var(--color-rwaTotal)"
+              fill={`url(#${rwaGradId})`}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+            <Area
+              type="monotone"
+              dataKey="regCapital"
+              stroke="var(--color-regCapital)"
+              fill={`url(#${capGradId})`}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+          </AreaChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function AnnualDreChart({ result }: { result: OperationResult }) {
+  const currency = result.resolvedParams.currency || 'BRL';
+
   const annualSeries = React.useMemo(
     () =>
       result.annual.map((row) => ({
@@ -164,237 +329,115 @@ export function SimulatorChartsView({ result }: SimulatorChartsViewProps) {
     [result.annual]
   );
 
-  const balGradId = `${gradientPrefix}-bal`;
-  const rwaGradId = `${gradientPrefix}-rwa`;
-  const capGradId = `${gradientPrefix}-cap`;
+  return (
+    <Card className="border border-border bg-card shadow-none ring-0">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm font-semibold text-foreground">
+          Cascata DRE Anual · MOB, BAI, BDI &amp; EVA
+        </CardTitle>
+        <CardDescription className="text-xs">
+          Comparativo anual de receita gerencial, lucro líquido (BDI) e criação de
+          valor econômico ({annualSeries.length}{' '}
+          {annualSeries.length === 1 ? 'ano' : 'anos'}).
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer
+          config={ANNUAL_DRE_CHART_CONFIG}
+          className="aspect-auto h-[290px] w-full"
+        >
+          <BarChart
+            data={annualSeries}
+            margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
+          >
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--border)"
+              strokeDasharray="3 3"
+              strokeOpacity={0.95}
+            />
+            <ReferenceLine
+              y={0}
+              stroke="var(--muted-foreground)"
+              strokeOpacity={0.45}
+              strokeWidth={1.25}
+            />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={6}
+              width={80}
+              tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+              tickFormatter={(val: number) => formatCompactCurrency(val)}
+            />
+            <ChartTooltip
+              cursor={{ fill: 'var(--muted)', fillOpacity: 0.45 }}
+              content={
+                <ChartTooltipContent
+                  className="border-border bg-card text-card-foreground shadow-md"
+                  labelFormatter={(label) => (
+                    <span className="font-numeric font-semibold text-foreground tabular-nums">
+                      {String(label ?? '')}
+                    </span>
+                  )}
+                  formatter={(value, name, item) =>
+                    renderCurrencyTooltipRow(
+                      value,
+                      name,
+                      item?.color,
+                      ANNUAL_DRE_CHART_CONFIG,
+                      currency
+                    )
+                  }
+                />
+              }
+            />
+            <ChartLegend
+              content={<OrderedChartLegendContent itemOrder={ANNUAL_DRE_LEGEND_ORDER} />}
+            />
+            <Bar
+              dataKey="mob"
+              fill="var(--color-mob)"
+              radius={[3, 3, 0, 0]}
+              maxBarSize={28}
+            />
+            <Bar
+              dataKey="bai"
+              fill="var(--color-bai)"
+              radius={[3, 3, 0, 0]}
+              maxBarSize={28}
+            />
+            <Bar
+              dataKey="bdi"
+              fill="var(--color-bdi)"
+              radius={[3, 3, 0, 0]}
+              maxBarSize={28}
+            />
+            <Bar
+              dataKey="economicProfit"
+              fill="var(--color-economicProfit)"
+              radius={[3, 3, 0, 0]}
+              maxBarSize={28}
+            />
+          </BarChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  );
+}
 
+export function SimulatorChartsView({ result }: SimulatorChartsViewProps) {
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-      {/* Gráfico 1: Evolução Mensal */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold">
-            Evolução Mensal · Saldo Devedor vs. RWA &amp; Capital
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Trajetória mensal de exposição, RWA Total ({result.resolvedParams.approach}) e
-            Capital Regulatório (15%) ao longo de {result.monthly.length}{' '}
-            {result.monthly.length === 1 ? 'mês' : 'meses'}.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer
-            config={EVOLUTION_CHART_CONFIG}
-            className="aspect-auto h-[290px] w-full"
-          >
-            <AreaChart
-              data={monthlySeries}
-              margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
-            >
-              <defs>
-                <linearGradient id={balGradId} x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-beginningBalance)"
-                    stopOpacity={0.28}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--color-beginningBalance)"
-                    stopOpacity={0.02}
-                  />
-                </linearGradient>
-                <linearGradient id={rwaGradId} x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-rwaTotal)"
-                    stopOpacity={0.24}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--color-rwaTotal)"
-                    stopOpacity={0.02}
-                  />
-                </linearGradient>
-                <linearGradient id={capGradId} x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-regCapital)"
-                    stopOpacity={0.26}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--color-regCapital)"
-                    stopOpacity={0.02}
-                  />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                minTickGap={24}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tickMargin={6}
-                width={76}
-                tickFormatter={(val: number) => formatCompactCurrency(val)}
-              />
-              <ChartTooltip
-                cursor={{ strokeDasharray: '3 3' }}
-                content={
-                  <ChartTooltipContent
-                    labelFormatter={(_label, payload) => {
-                      const first = payload?.[0]?.payload as
-                        | { month?: number; year?: number }
-                        | undefined;
-                      if (first?.month !== undefined && first?.year !== undefined) {
-                        return (
-                          <span className="font-numeric tabular-nums">
-                            Mês {first.month} · Ano {first.year}
-                          </span>
-                        );
-                      }
-                      return String(_label ?? '');
-                    }}
-                    formatter={(value, name, item) =>
-                      renderCurrencyTooltipRow(
-                        value,
-                        name,
-                        item?.color,
-                        EVOLUTION_CHART_CONFIG,
-                        currency
-                      )
-                    }
-                  />
-                }
-              />
-              <ChartLegend
-                content={<OrderedChartLegendContent itemOrder={EVOLUTION_LEGEND_ORDER} />}
-              />
-              <Area
-                type="monotone"
-                dataKey="beginningBalance"
-                stroke="var(--color-beginningBalance)"
-                fill={`url(#${balGradId})`}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-              />
-              <Area
-                type="monotone"
-                dataKey="rwaTotal"
-                stroke="var(--color-rwaTotal)"
-                fill={`url(#${rwaGradId})`}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-              />
-              <Area
-                type="monotone"
-                dataKey="regCapital"
-                stroke="var(--color-regCapital)"
-                fill={`url(#${capGradId})`}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-              />
-            </AreaChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-
-      {/* Gráfico 2: Cascata DRE Anual */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold">
-            Cascata DRE Anual · MOB, BAI, BDI &amp; EVA
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Comparativo anual de receita gerencial, lucro líquido (BDI) e criação de
-            valor econômico ({annualSeries.length}{' '}
-            {annualSeries.length === 1 ? 'ano' : 'anos'}).
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer
-            config={ANNUAL_DRE_CHART_CONFIG}
-            className="aspect-auto h-[290px] w-full"
-          >
-            <BarChart
-              data={annualSeries}
-              margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
-            >
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <ReferenceLine y={0} stroke="var(--border)" strokeWidth={1.5} />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tickMargin={6}
-                width={76}
-                tickFormatter={(val: number) => formatCompactCurrency(val)}
-              />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent
-                    labelFormatter={(label) => (
-                      <span className="font-numeric tabular-nums">
-                        {String(label ?? '')}
-                      </span>
-                    )}
-                    formatter={(value, name, item) =>
-                      renderCurrencyTooltipRow(
-                        value,
-                        name,
-                        item?.color,
-                        ANNUAL_DRE_CHART_CONFIG,
-                        currency
-                      )
-                    }
-                  />
-                }
-              />
-              <ChartLegend
-                content={<OrderedChartLegendContent itemOrder={ANNUAL_DRE_LEGEND_ORDER} />}
-              />
-              <Bar
-                dataKey="mob"
-                fill="var(--color-mob)"
-                radius={[3, 3, 0, 0]}
-                maxBarSize={28}
-              />
-              <Bar
-                dataKey="bai"
-                fill="var(--color-bai)"
-                radius={[3, 3, 0, 0]}
-                maxBarSize={28}
-              />
-              <Bar
-                dataKey="bdi"
-                fill="var(--color-bdi)"
-                radius={[3, 3, 0, 0]}
-                maxBarSize={28}
-              />
-              <Bar
-                dataKey="economicProfit"
-                fill="var(--color-economicProfit)"
-                radius={[3, 3, 0, 0]}
-                maxBarSize={28}
-              />
-            </BarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
+      <MonthlyEvolutionChart result={result} />
+      <AnnualDreChart result={result} />
     </div>
   );
 }
