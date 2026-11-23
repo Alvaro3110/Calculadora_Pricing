@@ -296,3 +296,13 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
   1. **`FEAT-14` (`brand-light-ui`):** Salvos `public/bradesco-logo.svg` (`#CC092F`) e `public/bradesco-logo-white.svg` (`#FFFFFF`), integrado ao `AppShell` (`next/image` `unoptimized`), `:root` calibrado para Light Corporativo (`#F5F6F8` / `#FFFFFF` / `#E5E7EB` / `#111827` / `#CC092F`), tema padrão `"light"` e Stepper executivo.
   2. **`FEAT-15` (`results-views-ui`):** Criada Faixa de Decisão Fixa única (`decision-summary-strip.tsx`) com os 6 indicadores (`RoRWA`, `ROAE`, `RORAC`, `EVA`, `BDI`, `RWA Médio`), e controle segmentado único em 1º nível (`#CC092F` ativo) separando **Retorno sobre Capital** (`capital-view.tsx`: Composição RWA/EAD/Mitigação + Evolução Mensal + Retorno sobre Capital - Operação), **P&L & DRE Anual** (`pnl-view.tsx`: DRE Gerencial Anual + Sankey + Cascata DRE) e **Fluxo Mensal** (blocos coloridos de 12 meses em 1 clique), eliminando duplicação de cards e sub-abas.
   3. **`FEAT-16` (Polimento & Validação):** Ajuste de contraste Light/Dark no `DreSankey`, `DreAnnualTable` e `TabsTrigger` ativo; `npm run harness` (223/223 testes, exit 0), `npm run build` (exit 0) e verificação visual Playwright enxuta no Tema Light (`light-capital.png`, `light-pnl.png`, 0 `pageerror`, 0 overflow horizontal); `src/engine/` 100% preservado.
+
+---
+
+## 19. Fase 4 — FEAT-17: Contexto Comercial no Topo, Ordem de Capital, Aba Retorno Receita e Fluxo Mensal Tela Cheia + Colunas
+* **Data:** 22 de Novembro de 2026
+* **Alterações:**
+  1. `results-panel.tsx`: faixa superior enriquecida com **Principal**, **Spread**, **Garantias ativas** e **Receita Livre de Risco (Fees)** além dos parâmetros regulatórios, e 4 abas diretas (`Retorno sobre Capital`, `Retorno Receita`, `P&L (DRE)`, `Fluxo Mensal`).
+  2. `capital-view.tsx`: tabela `Retorno sobre Capital - Operação` em 1º lugar, gráfico `Evolução Mensal` em 2º e card horizontal `Composição de RWA, EAD & Mitigação de Garantias` (3 sub-colunas) por último.
+  3. `revenue-view.tsx` + `pnl-view.tsx`: aba dedicada `Retorno Receita` exibindo `Retornos Receita (Anual)` + composição `Accrual vs. Risk Free` + `RemK`, deixando `P&L (DRE)` focado na cascata `MOB → BDI`, `DreSankey` e `AnnualDreChart`.
+  4. `monthly-flow-table.tsx`: componente próprio de `Fluxo Mensal` com seletor de colunas (`DropdownMenuCheckboxItem` com presets e toggles por grupo) e modo **Tela Cheia** em `Dialog` sincronizado; `npm run harness` (223/223) + `npm run build` verdes (`src/engine/` intocado).

@@ -178,5 +178,18 @@
       "npm run harness e npm run build executam com saída 0 e Playwright básico valida tema Light"
     ],
     "passes": true
+  },
+  {
+    "id": "FEAT-17",
+    "category": "ui",
+    "title": "Refinamento da Tela de Resultado: contexto comercial no topo, ordenação Capital, botão Retorno Receita e Fluxo Mensal em Tela Cheia com seletor de colunas",
+    "acceptance_criteria": [
+      "Header de resultado exibe Principal, Spread, Garantias ativas e Receita Livre de Risco (Fees) junto dos parâmetros regulatórios",
+      "Visão Retorno sobre Capital exibe tabela Retorno sobre Capital - Operação em 1º lugar e Composição de RWA por último",
+      "Aba dedicada Retorno Receita adicionada no controle segmentado principal separando Retornos Receita do P&L (DRE)",
+      "Fluxo Mensal extraído para componente próprio com seletor interativo de colunas e modo Tela Cheia em Dialog",
+      "npm run harness e npm run build executam com saída 0 e src/engine/ permanece intocado"
+    ],
+    "passes": true
   }
 ]

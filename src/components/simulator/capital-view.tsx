@@ -90,48 +90,59 @@ export function CapitalView({ result }: CapitalViewProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Bloco 1: Composição de RWA, EAD & Garantias (5 cols) + Evolução Mensal (7 cols) */}
-      <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
-        <Card className="h-full justify-between border border-border bg-card shadow-none ring-0 xl:col-span-5">
-          <CardHeader className="pb-2">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="size-4 text-muted-foreground" />
-                  <CardTitle className="text-sm font-semibold text-foreground">
-                    Composição de RWA, EAD &amp; Mitigação de Garantias
-                  </CardTitle>
-                </div>
-                <CardDescription className="text-xs">
-                  Médias mensais no horizonte de {monthly.length}{' '}
-                  {monthly.length === 1 ? 'mês' : 'meses'} ({currency}).
-                </CardDescription>
-              </div>
+      {/* 1º Bloco: Tabela Retorno sobre Capital - Operação */}
+      <DreAnnualTable
+        result={result}
+        sections={['capital']}
+        title="Retorno sobre Capital - Operação (Anual)"
+        description="RWA Médio (Crédito vs. Operacional), Capital Regulatório, RoRWA, EVA e ROAE em formato executivo."
+      />
+
+      {/* 2º Bloco: Gráfico de Evolução Mensal */}
+      <MonthlyEvolutionChart result={result} />
+
+      {/* 3º Bloco (por último): Composição de RWA, EAD & Mitigação de Garantias */}
+      <Card className="border border-border bg-card shadow-none ring-0">
+        <CardHeader className="pb-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="space-y-0.5">
               <div className="flex items-center gap-1.5">
+                <ShieldCheck className="size-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-semibold text-foreground">
+                  Composição de RWA, EAD &amp; Mitigação de Garantias
+                </CardTitle>
+              </div>
+              <CardDescription className="text-xs">
+                Médias mensais no horizonte de {monthly.length}{' '}
+                {monthly.length === 1 ? 'mês' : 'meses'} ({currency}).
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Badge
+                variant="outline"
+                className={cn(
+                  'font-mono text-[10px] font-semibold tracking-wider',
+                  APPROACH_BADGE_STYLES[resolvedParams.approach]
+                )}
+              >
+                {resolvedParams.approach}
+              </Badge>
+              {resolvedParams.smeFactor < 1 && (
                 <Badge
                   variant="outline"
-                  className={cn(
-                    'font-mono text-[10px] font-semibold tracking-wider',
-                    APPROACH_BADGE_STYLES[resolvedParams.approach]
-                  )}
+                  className="border-emerald-200 bg-emerald-50 font-numeric text-[10px] text-emerald-800 tabular-nums dark:border-emerald-500/30 dark:bg-emerald-500/12 dark:text-emerald-300"
                 >
-                  {resolvedParams.approach}
+                  Pymes {formatPercent(resolvedParams.smeFactor, 2)}
                 </Badge>
-                {resolvedParams.smeFactor < 1 && (
-                  <Badge
-                    variant="outline"
-                    className="border-emerald-200 bg-emerald-50 font-numeric text-[10px] text-emerald-800 tabular-nums dark:border-emerald-500/30 dark:bg-emerald-500/12 dark:text-emerald-300"
-                  >
-                    Pymes {formatPercent(resolvedParams.smeFactor, 2)}
-                  </Badge>
-                )}
-              </div>
+              )}
             </div>
-          </CardHeader>
+          </div>
+        </CardHeader>
 
-          <CardContent className="flex flex-1 flex-col justify-between gap-3 text-xs">
-            {/* Grupo RWA & Capital */}
-            <div className="space-y-2 rounded-lg border border-border/80 bg-muted/20 p-3">
+        <CardContent className="grid grid-cols-1 gap-4 text-xs lg:grid-cols-3">
+          {/* Sub-coluna 1: RWA & Capital */}
+          <div className="flex flex-col justify-between gap-2.5 rounded-lg border border-border/80 bg-muted/20 p-3">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="whitespace-nowrap font-semibold text-foreground">
                   RWA Médio Total
@@ -141,7 +152,6 @@ export function CapitalView({ result }: CapitalViewProps) {
                 </span>
               </div>
 
-              {/* Barra Crédito vs. Operacional */}
               <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div
                   className="h-full bg-[var(--chart-2)] transition-all"
@@ -182,8 +192,7 @@ export function CapitalView({ result }: CapitalViewProps) {
               </div>
             </div>
 
-            {/* Lista Vertical Limpa de Métricas de Capital, EAD & Mitigação */}
-            <div className="divide-y divide-border/60">
+            <div className="divide-y divide-border/60 border-t border-border/60 pt-1">
               <div className="flex items-center justify-between gap-3 py-1.5">
                 <span className="whitespace-nowrap text-muted-foreground">
                   Cap. Reg. (15%)
@@ -192,127 +201,146 @@ export function CapitalView({ result }: CapitalViewProps) {
                   {formatCurrency(totals.averageRegCapital, currency)}
                 </span>
               </div>
-
-              <div className="flex items-center justify-between gap-3 py-1.5">
+              <div className="flex items-center justify-between gap-3 pt-1.5">
                 <span className="whitespace-nowrap text-muted-foreground">
-                  CER Médio
+                  CER Médio (8%)
                 </span>
                 <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
                   {formatCurrency(totals.averageCer, currency)}
                 </span>
               </div>
+            </div>
+          </div>
 
-              <div className="flex items-center justify-between gap-3 py-1.5">
+          {/* Sub-coluna 2: EAD & Exposição */}
+          <div className="divide-y divide-border/60 rounded-lg border border-border/80 bg-muted/10 px-3 py-1.5">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap font-semibold text-foreground">
+                EAD Médio Total
+              </span>
+              <span className="whitespace-nowrap font-numeric font-bold text-foreground tabular-nums">
+                {formatCurrency(summary.avgEad, currency)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap text-muted-foreground">
+                EAD Crédito
+              </span>
+              <span className="whitespace-nowrap font-numeric font-medium text-foreground tabular-nums">
+                {formatCurrency(summary.avgEadCredit, currency)}
+              </span>
+            </div>
+
+            {summary.avgEadDerivative > 0.005 && (
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="whitespace-nowrap text-muted-foreground">
-                  EAD Médio
-                </span>
-                <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                  {formatCurrency(summary.avgEad, currency)}
-                </span>
-              </div>
-
-              {summary.avgEadDerivative > 0.005 && (
-                <div className="flex items-center justify-between gap-3 py-1.5 pl-3 text-[11px]">
-                  <span className="whitespace-nowrap text-muted-foreground">
-                    · Crédito / SA-CCR Derivativos
-                  </span>
-                  <span className="whitespace-nowrap font-numeric text-foreground tabular-nums">
-                    {formatCurrency(summary.avgEadCredit, currency)} /{' '}
-                    {formatCurrency(summary.avgEadDerivative, currency)}
-                  </span>
-                </div>
-              )}
-
-              {summary.avgEadLeasing > 0.005 && (
-                <div className="flex items-center justify-between gap-3 py-1.5 pl-3 text-[11px]">
-                  <span className="whitespace-nowrap text-muted-foreground">
-                    · EAD Leasing
-                  </span>
-                  <span className="whitespace-nowrap font-numeric text-foreground tabular-nums">
-                    {formatCurrency(summary.avgEadLeasing, currency)}
-                  </span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-3 py-1.5">
-                <span className="whitespace-nowrap text-muted-foreground">
-                  LGD Base → Mitigada
-                </span>
-                <div className="flex items-center gap-1.5 whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                  <span>
-                    {formatPercent(resolvedParams.lgdIrbBase, 2)} →{' '}
-                    <span
-                      className={cn(
-                        hasLgdGain
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-foreground'
-                      )}
-                    >
-                      {formatPercent(summary.avgLgdMitigated, 2)}
-                    </span>
-                  </span>
-                  {hasLgdGain && (
-                    <Badge
-                      variant="outline"
-                      className="h-4 border-emerald-200 bg-emerald-50 px-1.5 py-0 font-numeric text-[10px] text-emerald-800 tabular-nums dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
-                    >
-                      -{(lgdGainRatio * 100).toLocaleString('pt-BR', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}{' '}
-                      p.p.
-                    </Badge>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 py-1.5">
-                <span className="whitespace-nowrap text-muted-foreground">
-                  Colateral Financeiro Efetivo
+                  EAD SA-CCR Derivativos
                 </span>
                 <span className="whitespace-nowrap font-numeric font-medium text-foreground tabular-nums">
-                  {formatCurrency(summary.avgFinancialCollateral, currency)}
+                  {formatCurrency(summary.avgEadDerivative, currency)}
                 </span>
               </div>
+            )}
 
-              <div className="flex items-center justify-between gap-3 py-1.5">
+            {summary.avgEadLeasing > 0.005 && (
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="whitespace-nowrap text-muted-foreground">
-                  Cobertura Aval / Fiança
+                  EAD Leasing
                 </span>
                 <span className="whitespace-nowrap font-numeric font-medium text-foreground tabular-nums">
-                  {formatPercent(summary.avgPersonalCoverage, 2)}
+                  {formatCurrency(summary.avgEadLeasing, currency)}
                 </span>
               </div>
+            )}
 
-              <div className="flex items-center justify-between gap-3 py-1.5">
-                <span className="whitespace-nowrap text-muted-foreground">
-                  PD Efetiva Média
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap text-muted-foreground">
+                Saldo Devedor Médio
+              </span>
+              <span className="whitespace-nowrap font-numeric font-medium text-foreground tabular-nums">
+                {formatCurrency(totals.averageBalance, currency)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap text-muted-foreground">
+                CCF Produto
+              </span>
+              <span className="whitespace-nowrap font-numeric font-medium text-foreground tabular-nums">
+                {formatPercent(resolvedParams.ccf, 2)}
+              </span>
+            </div>
+          </div>
+
+          {/* Sub-coluna 3: Mitigação de Garantias */}
+          <div className="divide-y divide-border/60 rounded-lg border border-border/80 bg-muted/10 px-3 py-1.5">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap text-muted-foreground">
+                LGD Base → Mitigada
+              </span>
+              <div className="flex items-center gap-1.5 whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
+                <span>
+                  {formatPercent(resolvedParams.lgdIrbBase, 2)} →{' '}
+                  <span
+                    className={cn(
+                      hasLgdGain
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-foreground'
+                    )}
+                  >
+                    {formatPercent(summary.avgLgdMitigated, 2)}
+                  </span>
                 </span>
-                <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                  {formatPercent(summary.avgEffectivePd, 2)}
-                  {hasPdChange && (
-                    <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
-                      (Base {formatPercent(resolvedParams.pdRwa, 2)})
-                    </span>
-                  )}
-                </span>
+                {hasLgdGain && (
+                  <Badge
+                    variant="outline"
+                    className="h-4 border-emerald-200 bg-emerald-50 px-1.5 py-0 font-numeric text-[10px] text-emerald-800 tabular-nums dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                  >
+                    -{(lgdGainRatio * 100).toLocaleString('pt-BR', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{' '}
+                    p.p.
+                  </Badge>
+                )}
               </div>
             </div>
-          </CardContent>
-        </Card>
 
-        <div className="min-w-0 xl:col-span-7">
-          <MonthlyEvolutionChart result={result} />
-        </div>
-      </div>
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap text-muted-foreground">
+                Colateral Financeiro Efetivo
+              </span>
+              <span className="whitespace-nowrap font-numeric font-medium text-foreground tabular-nums">
+                {formatCurrency(summary.avgFinancialCollateral, currency)}
+              </span>
+            </div>
 
-      {/* Bloco 2: DRE Anual (apenas seção Retorno sobre Capital - Operação) */}
-      <DreAnnualTable
-        result={result}
-        sections={['capital']}
-        title="Retorno sobre Capital - Operação (Anual)"
-        description="RWA Médio (Crédito vs. Operacional), Capital Regulatório, RoRWA, EVA e ROAE em formato executivo."
-      />
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap text-muted-foreground">
+                Cobertura Aval / Fiança
+              </span>
+              <span className="whitespace-nowrap font-numeric font-medium text-foreground tabular-nums">
+                {formatPercent(summary.avgPersonalCoverage, 2)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 py-2">
+              <span className="whitespace-nowrap text-muted-foreground">
+                PD Efetiva Média
+              </span>
+              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
+                {formatPercent(summary.avgEffectivePd, 2)}
+                {hasPdChange && (
+                  <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
+                    (Base {formatPercent(resolvedParams.pdRwa, 2)})
+                  </span>
+                )}
+              </span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

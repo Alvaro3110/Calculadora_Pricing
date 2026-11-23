@@ -16,9 +16,9 @@ export function PnlView({ result }: PnlViewProps) {
     <div className="flex flex-col gap-4">
       <DreAnnualTable
         result={result}
-        sections={['revenue', 'pnl']}
+        sections={['pnl']}
         title="P&L · DRE Gerencial Anual"
-        description="Retornos de Receita (Accrual e Risk Free) e cascata exata do P&L (MOB → MOL → BAI → BDI)."
+        description="Cascata exata do P&L (MOB → PDD → MOL → Gastos → BAI → Rem. Capital → Impostos → BDI)."
       />
       <DreSankey result={result} />
       <AnnualDreChart result={result} />

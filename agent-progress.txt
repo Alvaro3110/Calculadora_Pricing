@@ -230,3 +230,13 @@
     - Validação: npm run harness (exit 0, 13 arquivos / 223 testes), npm run build (exit 0) e smoke check Playwright no tema Light (1440x900, logo carregado, Amortização Mensal e Fees vazios, 0 pageerror, 0 overflow).
     - src/engine/ 100% intocado (git diff --stat src/engine/ vazio).
 ==========================================================
+
+=== [2026-11-22 22:02:00] | FEATURE: FEAT-17 ===
+- O que foi implementado:
+  * src/components/simulator/results-panel.tsx: adicionados Principal, Spread, Garantias ativas e Receita Livre de Risco (Fees) no header de resultado junto dos parâmetros regulatórios (e carência quando > 0); adicionada 4ª aba dedicada "Retorno Receita".
+  * src/components/simulator/capital-view.tsx: reordenado para exibir Retorno sobre Capital - Operação (Anual) em 1º, Evolução Mensal em 2º e Composição de RWA, EAD & Mitigação de Garantias por último (em grid horizontal de 3 sub-colunas).
+  * src/components/simulator/revenue-view.tsx & pnl-view.tsx: criada visão dedicada Retorno Receita (tabela anual + composição Accrual vs. Risk Free + RemK) separando Retornos Receita de P&L (DRE).
+  * src/components/simulator/monthly-flow-table.tsx: extraído Fluxo Mensal com seletor de colunas (presets Todas / Cronograma & Risco / DRE & Rentabilidade + checkboxes individuais) e modo Tela Cheia em Dialog mantendo blocos coloridos de 12 meses.
+  * feature_list.json atualizado marcando FEAT-17 com "passes": true.
+- Resultado do Harness & Build: PASS (npm run harness exit 0: 13 arquivos, 223/223 testes; npm run build exit 0; git diff --stat src/engine/ vazio).
+==========================================================
