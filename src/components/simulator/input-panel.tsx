@@ -148,16 +148,6 @@ const PRODUCT_SELECT_OPTIONS: SearchableSelectOption[] = [...CREDIT_PRODUCTS]
     group: getProductGroup(prod),
   }));
 
-const RATING_SELECT_OPTIONS: SearchableSelectOption[] = RATING_OPTIONS.map(
-  (r) => {
-    const key = r.toFixed(1);
-    return {
-      value: key,
-      label: key,
-    };
-  }
-);
-
 const FINANCIAL_GUARANTEE_SELECT_OPTIONS: SearchableSelectOption[] =
   FINANCIAL_GUARANTEE_OPTIONS.map((opt) => ({
     value: opt.name,
@@ -677,21 +667,37 @@ export function SimulatorInputPanel({
               </KvRow>
 
               <KvRow label="Rating Interno" htmlFor="rating-select">
-                <SearchableSelect
-                  id="rating-select"
-                  layout="grid"
-                  mono
+                <Select
                   value={value.rating.toFixed(1)}
-                  options={RATING_SELECT_OPTIONS}
-                  searchPlaceholder="Buscar rating (ex: 6.0)..."
-                  emptyText="Nenhum rating encontrado"
                   onValueChange={(next) => {
+                    if (!next) return;
                     const parsed = Number.parseFloat(next);
                     if (Number.isFinite(parsed)) {
                       patch({ rating: parsed });
                     }
                   }}
-                />
+                >
+                  <SelectTrigger
+                    id="rating-select"
+                    className={`${EDITABLE_SELECT_CLS} font-mono tabular-nums`}
+                  >
+                    <SelectValue>{value.rating.toFixed(1)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RATING_OPTIONS.map((r) => {
+                      const key = r.toFixed(1);
+                      return (
+                        <SelectItem
+                          key={key}
+                          value={key}
+                          className="font-mono text-xs tabular-nums"
+                        >
+                          {key}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
               </KvRow>
 
               <KvRow label="Produto" htmlFor="product-select">
@@ -1243,17 +1249,12 @@ export function SimulatorInputPanel({
                     </KvRow>
 
                     <KvRow label="Rating Garantidor" htmlFor="pg-rating-select">
-                      <SearchableSelect
-                        id="pg-rating-select"
-                        layout="grid"
-                        mono
+                      <Select
                         value={value.personalGuarantee.guarantorRating.toFixed(
                           1
                         )}
-                        options={RATING_SELECT_OPTIONS}
-                        searchPlaceholder="Buscar rating (ex: 7.5)..."
-                        emptyText="Nenhum rating encontrado"
                         onValueChange={(next) => {
+                          if (!next) return;
                           const parsed = Number.parseFloat(next);
                           if (Number.isFinite(parsed)) {
                             patch({
@@ -1264,7 +1265,30 @@ export function SimulatorInputPanel({
                             });
                           }
                         }}
-                      />
+                      >
+                        <SelectTrigger
+                          id="pg-rating-select"
+                          className={`${EDITABLE_SELECT_CLS} font-mono tabular-nums`}
+                        >
+                          <SelectValue>
+                            {value.personalGuarantee.guarantorRating.toFixed(1)}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {RATING_OPTIONS.map((r) => {
+                            const key = r.toFixed(1);
+                            return (
+                              <SelectItem
+                                key={key}
+                                value={key}
+                                className="font-mono text-xs tabular-nums"
+                              >
+                                {key}
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
                     </KvRow>
 
                     <KvRow label="PD do Garantidor">
