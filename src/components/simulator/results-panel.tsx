@@ -283,7 +283,7 @@ export function SimulatorResultsPanel({
                 </Badge>
                 <Badge
                   variant="outline"
-                  className="max-w-[260px] truncate whitespace-nowrap border-border text-[11px]"
+                  className="max-w-[340px] truncate whitespace-nowrap border-border text-[11px]"
                 >
                   {resolvedParams.product}
                 </Badge>
@@ -366,89 +366,57 @@ export function SimulatorResultsPanel({
 
           <Separator />
 
-          {/* Contexto Comercial da Operação + Parâmetros Regulatórios */}
-          <div className="grid grid-cols-2 gap-x-5 gap-y-2.5 text-xs sm:grid-cols-5 lg:grid-cols-10">
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
+          {/* Contexto Comercial Essencial da Operação */}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 text-xs">
+            <div className="flex shrink-0 flex-col whitespace-nowrap">
               <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                 Principal
               </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
+              <span className="whitespace-nowrap font-numeric text-[13px] font-semibold text-foreground tabular-nums">
                 {formatCurrency(result.input.principal, currency)}
               </span>
             </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
+            <div className="flex shrink-0 flex-col whitespace-nowrap sm:border-l sm:border-border/60 sm:pl-6">
               <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                 Spread
               </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
+              <span className="whitespace-nowrap font-numeric text-[13px] font-semibold text-foreground tabular-nums">
                 {formatPercent(result.input.spreadAnnual, 2)} a.a.
               </span>
             </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
+            <div className="flex shrink-0 flex-col whitespace-nowrap sm:border-l sm:border-border/60 sm:pl-6">
               <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                 Garantias
               </span>
-              <span className="truncate whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
+              <span className="whitespace-nowrap font-numeric text-[13px] font-semibold text-foreground tabular-nums">
                 {guaranteesSummary}
               </span>
             </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
+            <div className="flex shrink-0 flex-col whitespace-nowrap sm:border-l sm:border-border/60 sm:pl-6">
               <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                 Rec. Livre (Fees)
               </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
+              <span className="whitespace-nowrap font-numeric text-[13px] font-semibold text-foreground tabular-nums">
                 {totals.totalFees > 0
                   ? formatCurrency(totals.totalFees, currency)
                   : 'Sem fees'}
               </span>
             </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
-              <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                PD RWA
-              </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                {formatPercent(resolvedParams.pdRwa, 2)}
-              </span>
-            </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
-              <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                LGD Base
-              </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                {formatPercent(resolvedParams.lgdIrbBase, 2)}
-              </span>
-            </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
-              <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                COI
-              </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                {formatPercent(resolvedParams.coi, 2)}
-              </span>
-            </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
-              <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                Impostos
-              </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                {formatPercent(resolvedParams.taxRate, 2)}
-              </span>
-            </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
-              <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                CoE
-              </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
-                {formatPercent(resolvedParams.coeAnnual, 2)}
-              </span>
-            </div>
-            <div className="flex min-w-0 flex-col whitespace-nowrap">
+            <div className="flex shrink-0 flex-col whitespace-nowrap sm:border-l sm:border-border/60 sm:pl-6">
               <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                 Prazo / Amort.
               </span>
-              <span className="whitespace-nowrap font-numeric font-semibold text-foreground tabular-nums">
+              <span className="whitespace-nowrap font-numeric text-[13px] font-semibold text-foreground tabular-nums">
                 {monthly.length}m · {result.input.amortization}
                 {graceSuffix}
+              </span>
+            </div>
+            <div className="flex shrink-0 flex-col whitespace-nowrap sm:border-l sm:border-border/60 sm:pl-6">
+              <span className="whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                CoE
+              </span>
+              <span className="whitespace-nowrap font-numeric text-[13px] font-semibold text-foreground tabular-nums">
+                {formatPercent(resolvedParams.coeAnnual, 2)}
               </span>
             </div>
           </div>
