@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import oracleData from "@/data/oracle-tables.json";
-import { UI_VISIBILITY } from "@/lib/ui-visibility";
+import { UI_VISIBILITY, formatProductLabel } from "@/lib/ui-visibility";
 import { resolveRwaApproach } from "@/engine/calculator";
 import {
   calculateDerivativeEAD,
@@ -32,7 +32,7 @@ import {
 } from "@/components/simulator/searchable-select";
 import {
   AMORTIZATION_OPTIONS,
-  CREDIT_PRODUCTS,
+  VISIBLE_CREDIT_PRODUCTS,
   CURRENCY_OPTIONS,
   DERIVATIVE_ASSET_CLASSES,
   FINANCIAL_GUARANTEE_OPTIONS,
@@ -131,7 +131,7 @@ function getProductGroup(name: string): string {
   return "Crédito & Capital de Giro";
 }
 
-const PRODUCT_SELECT_OPTIONS: SearchableSelectOption[] = [...CREDIT_PRODUCTS]
+const PRODUCT_SELECT_OPTIONS: SearchableSelectOption[] = [...VISIBLE_CREDIT_PRODUCTS]
   .sort((a, b) => {
     const ga = PRODUCT_GROUP_ORDER.indexOf(
       getProductGroup(a) as (typeof PRODUCT_GROUP_ORDER)[number]
@@ -144,7 +144,8 @@ const PRODUCT_SELECT_OPTIONS: SearchableSelectOption[] = [...CREDIT_PRODUCTS]
   })
   .map((prod) => ({
     value: prod,
-    label: prod,
+    label: formatProductLabel(prod),
+    searchText: prod,
     group: getProductGroup(prod),
   }));
 
@@ -1639,7 +1640,7 @@ export function SimulatorInputPanel({
               <p className="truncate text-xs font-medium tabular-nums text-foreground sm:text-sm">
                 <span>{value.segment}</span>
                 <span className="mx-1.5 text-muted-foreground">·</span>
-                <span>{value.product}</span>
+                <span>{formatProductLabel(value.product)}</span>
                 <span className="mx-1.5 text-muted-foreground">·</span>
                 <span className="font-mono">
                   {formatAccountingCurrency(value.principal, value.currency)}

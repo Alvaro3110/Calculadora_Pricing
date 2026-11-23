@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import oracleData from "@/data/oracle-tables.json";
 import { calculateOperation } from "@/engine/calculator";
-import { APP_BRAND_NAME, UI_VISIBILITY } from "@/lib/ui-visibility";
+import { APP_BRAND_NAME, UI_VISIBILITY, formatProductLabel } from "@/lib/ui-visibility";
 import {
+  CREDIT_PRODUCTS,
   DEFAULT_SIMULATOR_STATE,
   SEGMENT_OPTIONS,
   SIMULATOR_PRESETS,
+  VISIBLE_CREDIT_PRODUCTS,
   VISIBLE_SEGMENT_OPTIONS,
   VISIBLE_SIMULATOR_PRESETS,
   formStateToOperationInput,
@@ -200,5 +202,18 @@ describe("FEAT-09 — Simulator Input Mapping & Presets Harness", () => {
     expect(
       VISIBLE_SIMULATOR_PRESETS.every((p) => p.state.segment === "Corporate")
     ).toBe(true);
+
+    // Produtos: UI expõe só Capital de Giro e NCE; Oracle mantém todos
+    expect(VISIBLE_CREDIT_PRODUCTS).toEqual([
+      "Capital de Giro / Resolução 63 / FGI",
+      "NCE",
+    ]);
+    expect(CREDIT_PRODUCTS.length).toBeGreaterThan(VISIBLE_CREDIT_PRODUCTS.length);
+    expect(CREDIT_PRODUCTS).toContain("Comex");
+
+    // Rótulo de exibição simplificado; chave técnica do Oracle preservada
+    expect(formatProductLabel("Capital de Giro / Resolução 63 / FGI")).toBe("Capital de Giro");
+    expect(formatProductLabel("NCE")).toBe("NCE");
+    expect(CREDIT_PRODUCTS).toContain("Capital de Giro / Resolução 63 / FGI");
   });
 });

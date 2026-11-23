@@ -1,5 +1,5 @@
 import oracleData from '@/data/oracle-tables.json';
-import { UI_VISIBILITY } from '@/lib/ui-visibility';
+import { UI_VISIBILITY, VISIBLE_PRODUCT_NAMES } from '@/lib/ui-visibility';
 import { lookupRating, type OperationInput, type OperationResult } from '@/engine/calculator';
 import type { DerivativeAssetClass, FinancialGuaranteeInput } from '@/engine/risk-and-capital';
 import type { AmortizationSystem, InterestFrequency } from '@/engine/schedule';
@@ -116,6 +116,13 @@ export const CREDIT_PRODUCTS = (
     ? oracleData.products.slice(0, garantiaMarkerIdx)
     : oracleData.products
 ).map((p) => p.name);
+
+/** Produtos exibidos na UI (os demais permanecem no Oracle/domínio, apenas ocultos). */
+export const VISIBLE_CREDIT_PRODUCTS: string[] = UI_VISIBILITY.restrictProducts
+  ? CREDIT_PRODUCTS.filter((name) =>
+      (VISIBLE_PRODUCT_NAMES as readonly string[]).includes(name)
+    )
+  : CREDIT_PRODUCTS;
 
 export const FINANCIAL_GUARANTEE_OPTIONS = oracleData.financial_guarantees.map((g) => ({
   name: g.name,

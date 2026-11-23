@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { calculateOperation } from "@/engine/calculator";
-import { UI_VISIBILITY } from "@/lib/ui-visibility";
+import { UI_VISIBILITY, formatProductLabel } from "@/lib/ui-visibility";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -194,7 +194,7 @@ export function SimulatorWorkspace() {
           <span className="max-w-[260px] truncate">
             {isInputStep
               ? "Configure os dados estruturais antes de calcular"
-              : formState.operationName?.trim() || formState.product}
+              : formState.operationName?.trim() || formatProductLabel(formState.product)}
           </span>
         </div>
       </nav>

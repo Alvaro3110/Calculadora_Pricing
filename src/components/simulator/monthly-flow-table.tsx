@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Columns3, Download, Maximize2 } from 'lucide-react';
 
+import { formatProductLabel } from '@/lib/ui-visibility';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -937,7 +938,7 @@ export function MonthlyFlowTable({
                   Fluxo Mensal em Tela Cheia (1 a {monthly.length})
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  {resolvedParams.segment} · {resolvedParams.product} ·{' '}
+                  {resolvedParams.segment} · {formatProductLabel(resolvedParams.product)} ·{' '}
                   {visibleColumns.length} de {COLUMNS.length} colunas visíveis ({currency}).
                 </DialogDescription>
               </div>

@@ -17,6 +17,7 @@ import {
   Wallet,
 } from 'lucide-react';
 
+import { formatProductLabel } from '@/lib/ui-visibility';
 import { calculateOperation } from '@/engine/calculator';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -258,7 +259,7 @@ export function SimulatorResultsPanel({
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
-                  {operationName?.trim() || resolvedParams.product}
+                  {operationName?.trim() || formatProductLabel(resolvedParams.product)}
                 </h2>
                 <Badge
                   variant="outline"
@@ -285,7 +286,7 @@ export function SimulatorResultsPanel({
                   variant="outline"
                   className="max-w-[340px] truncate whitespace-nowrap border-border text-[11px]"
                 >
-                  {resolvedParams.product}
+                  {formatProductLabel(resolvedParams.product)}
                 </Badge>
                 {resolvedParams.smeFactor < 1 && (
                   <Badge

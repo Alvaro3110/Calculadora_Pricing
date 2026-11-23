@@ -35,10 +35,10 @@ import {
 } from '@/engine/pnl-and-returns';
 import type { AmortizationSystem } from '@/engine/schedule';
 import type { SegmentName } from '@/engine/types';
-import { UI_VISIBILITY } from '@/lib/ui-visibility';
+import { UI_VISIBILITY, formatProductLabel } from '@/lib/ui-visibility';
 import {
   AMORTIZATION_OPTIONS,
-  CREDIT_PRODUCTS,
+  VISIBLE_CREDIT_PRODUCTS,
   RATING_OPTIONS,
   VISIBLE_SEGMENT_OPTIONS,
   formatCompactCurrency,
@@ -321,7 +321,7 @@ export function RelationshipWorkspace() {
         isLargeCorporate: staged.isLargeCorporate,
       });
       setImportedOpName(
-        staged.operationName?.trim() || `${staged.segment} · ${staged.product}`
+        staged.operationName?.trim() || `${staged.segment} · ${formatProductLabel(staged.product)}`
       );
     });
     return () => {
@@ -984,12 +984,12 @@ export function RelationshipWorkspace() {
                 }}
               >
                 <SelectTrigger id="new-product" className="w-full">
-                  <SelectValue>{newOpForm.product}</SelectValue>
+                  <SelectValue>{formatProductLabel(newOpForm.product)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {CREDIT_PRODUCTS.map((prod) => (
+                  {VISIBLE_CREDIT_PRODUCTS.map((prod) => (
                     <SelectItem key={prod} value={prod}>
-                      {prod}
+                      {formatProductLabel(prod)}
                     </SelectItem>
                   ))}
                 </SelectContent>
