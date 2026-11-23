@@ -172,6 +172,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
 
+        {UI_VISIBILITY.showRegulatoryBaseCard && (
+          <>
         <SidebarSeparator />
 
         <SidebarFooter className="p-3 group-data-[collapsible=icon]:hidden">
@@ -208,6 +210,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </SidebarFooter>
+          </>
+        )}
 
         <SidebarRail />
       </Sidebar>

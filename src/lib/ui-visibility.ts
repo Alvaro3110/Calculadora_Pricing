@@ -13,4 +13,6 @@ export const UI_VISIBILITY = {
   showQuickScenarios: false,
   /** Linhas avançadas do Cadastro: Large Corporate, Pymes (SME), Porte, Classificação, é MRG? e Faturamento em EUR. */
   showAdvancedRegistration: false,
+  /** Card "Base Regulatória" (CoE, Cap. Reg., versão) no rodapé do sidebar. */
+  showRegulatoryBaseCard: false,
 } as const;
