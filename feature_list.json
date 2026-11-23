@@ -130,5 +130,53 @@
       "npm run harness passa com saída 0"
     ],
     "passes": true
+  },
+  {
+    "id": "FEAT-13",
+    "category": "ui",
+    "title": "Padrão inicial dos parâmetros com Amortização Mensal e sem Fee preenchido",
+    "acceptance_criteria": [
+      "DEFAULT_SIMULATOR_STATE inicia com amortization === 'Mensal', upfrontFee === 0 e monthlyFee === 0",
+      "Campos de Fee (Upfront e Mensal) exibem estado vazio/opcional quando zerados e não poluem o cálculo",
+      "Os 5 presets de SIMULATOR_PRESETS permanecem íntegros para testes",
+      "npm run harness passa com saída 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": "FEAT-14",
+    "category": "ui",
+    "title": "Tema Light Corporativo (Bradesco #CC092F / #FFFFFF / #F5F6F8) e integração do logo vetorial oficial",
+    "acceptance_criteria": [
+      "Arquivos public/bradesco-logo.svg (#CC092F) e public/bradesco-logo-white.svg (#FFFFFF) criados localmente",
+      "Logo integrado no AppShell com next/image sem warnings de lint e bom contraste Light/Dark",
+      "Tokens :root calibrados para Light Corporativo (#F5F6F8, #FFFFFF, #E5E7EB, #111827, #CC092F) mantendo modo Dark intacto",
+      "npm run harness passa com saída 0"
+    ],
+    "passes": false
+  },
+  {
+    "id": "FEAT-15",
+    "category": "ui",
+    "title": "Separação Executiva na Tela de Resultados — Faixa de Decisão Fixa (Summary Strip) + Visão Retorno sobre Capital vs. P&L",
+    "acceptance_criteria": [
+      "DecisionSummaryStrip fixo acima das abas com semáforo RoRWA, ROAE e EVA sempre visível",
+      "Controle segmentado alternando instantaneamente entre Retorno sobre Capital (CapitalView) e P&L (PnlView) sem perda de estado",
+      "Visão Retorno sobre Capital concentra RoRWA, ROAE, RORAC, EVA, composição RWA/EAD/Mitigação, Evolução Mensal e tabela Retorno sobre Capital",
+      "Visão P&L concentra MOB, MOL, BAI, BDI, Cascata DRE Anual, Sankey e sub-alternância DRE Anual / Fluxo Mensal",
+      "npm run harness passa com saída 0"
+    ],
+    "passes": false
+  },
+  {
+    "id": "FEAT-16",
+    "category": "ui",
+    "title": "Polimento Light Mode (Sankey, Stepper, Input), verificação de build e auditoria visual enxuta",
+    "acceptance_criteria": [
+      "Contraste Light Mode validado no Sankey, Stepper, tabelas e gráficos",
+      "src/engine/ completamente intocado (git diff --stat src/engine/ vazio)",
+      "npm run harness e npm run build executam com saída 0 e Playwright básico valida tema Light"
+    ],
+    "passes": false
   }
 ]

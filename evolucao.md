@@ -277,3 +277,13 @@ Extraídos da aba `Portfolio` do Excel para validação contínua contra regress
    * `npm run harness`: **PASS** (`tsc --noEmit` 0 erros, `check-architecture.mjs` 0 violações, `eslint` 0 erros/0 avisos, **13 arquivos | 222/222 testes passando**).
    * `npm run build`: **PASS** (build de produção Next.js 16.4.6 / Turbopack concluído com 0 erros, rotas `/`, `/portfolio`, `/relacionamento` e `/auditoria` pré-renderizadas).
    * Todas as 12 features (`FEAT-01` a `FEAT-12`) marcadas com `"passes": true` em `feature_list.json`.
+
+---
+
+## 17. Fase 2 de Evolução UI/UX — FEAT-13: Padrão Inicial dos Parâmetros (Mensal + Sem Fee)
+* **Data:** 22 de Novembro de 2026
+* **Alterações:**
+  1. Cadastradas `FEAT-13` a `FEAT-16` em `feature_list.json` para entrega incremental e auditável.
+  2. `DEFAULT_SIMULATOR_STATE` (`src/components/simulator/types.ts`) alterado para iniciar com `amortization: 'Mensal'`, `upfrontFee: 0` e `monthlyFee: 0`, preservando os 5 cenários rápidos (`SIMULATOR_PRESETS`).
+  3. Campos `Fee Upfront` e `Fee Mensal` em `input-panel.tsx` configurados com `allowEmpty` e placeholder `"Sem fee"`.
+  4. Adicionado teste unitário em `tests/harness/simulator-input.test.ts` (223/223 testes passando no `npm run harness`, `src/engine/` intocado).

@@ -145,27 +145,28 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
   const creditBarPct = Math.min(100, Math.max(0, rwaCreditShare * 100));
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {/* 1. RoRWA Total */}
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-3 @[420px]:grid-cols-2 @[680px]:grid-cols-3">
+      {/* 1. RoRWA */}
       <Card
         size="sm"
         className={cn(
-          'border-l-2 transition-colors',
+          'h-full justify-between border-l-2 transition-colors',
           rorwaStyles.accentBorder
         )}
       >
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <div className="flex items-center gap-1.5">
-            <Activity className="size-3.5 text-muted-foreground" />
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              RoRWA Total
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Activity className="size-3.5 shrink-0 text-muted-foreground" />
+            <CardTitle className="whitespace-nowrap text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              RoRWA
             </CardTitle>
             <Tooltip>
               <TooltipTrigger
                 render={
                   <span
                     tabIndex={0}
-                    className="inline-flex cursor-help text-muted-foreground/70 hover:text-foreground"
+                    className="inline-flex shrink-0 cursor-help text-muted-foreground/70 hover:text-foreground"
                   />
                 }
               >
@@ -183,7 +184,10 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
               </TooltipContent>
             </Tooltip>
           </div>
-          <Badge variant="outline" className={cn('gap-1.5 text-[10px]', rorwaStyles.badge)}>
+          <Badge
+            variant="outline"
+            className={cn('shrink-0 gap-1.5 whitespace-nowrap text-[10px]', rorwaStyles.badge)}
+          >
             <span
               aria-hidden="true"
               className={cn('size-1.5 rounded-full', rorwaStyles.dot)}
@@ -191,41 +195,44 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
             {rorwaSemaphore.label}
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-1.5">
+        <CardContent className="flex flex-1 flex-col justify-between gap-2">
           <div
             className={cn(
-              'font-numeric text-2xl font-bold tracking-tight tabular-nums',
+              'font-numeric text-2xl leading-none font-bold tracking-tight tabular-nums',
               rorwaStyles.value
             )}
           >
             {formatPercent(totals.rorwa, 2)}
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span>Meta institucional: ≥ 2,20%</span>
-            <span className="font-numeric tabular-nums">
+            <span className="whitespace-nowrap">Meta: ≥ 2,20%</span>
+            <span className="whitespace-nowrap font-numeric font-medium tabular-nums">
               {formatSpreadBps(totals.rorwa - 0.022)}
             </span>
           </div>
         </CardContent>
       </Card>
 
-      {/* 2. ROAE Total */}
+      {/* 2. ROAE */}
       <Card
         size="sm"
-        className={cn('border-l-2 transition-colors', roaeStyles.accentBorder)}
+        className={cn(
+          'h-full justify-between border-l-2 transition-colors',
+          roaeStyles.accentBorder
+        )}
       >
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <div className="flex items-center gap-1.5">
-            <Percent className="size-3.5 text-muted-foreground" />
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              ROAE Total
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Percent className="size-3.5 shrink-0 text-muted-foreground" />
+            <CardTitle className="whitespace-nowrap text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              ROAE
             </CardTitle>
             <Tooltip>
               <TooltipTrigger
                 render={
                   <span
                     tabIndex={0}
-                    className="inline-flex cursor-help text-muted-foreground/70 hover:text-foreground"
+                    className="inline-flex shrink-0 cursor-help text-muted-foreground/70 hover:text-foreground"
                   />
                 }
               >
@@ -238,13 +245,16 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
                   </div>
                   <div className="font-numeric tabular-nums">
                     CoE de referência: {formatPercent(resolvedParams.coeAnnual, 2)} · Spread:{' '}
-                    {formatSpreadBps(roaeSpread)}
+                    {formatSpreadPp(roaeSpread)} ({formatSpreadBps(roaeSpread)})
                   </div>
                 </div>
               </TooltipContent>
             </Tooltip>
           </div>
-          <Badge variant="outline" className={cn('gap-1.5 text-[10px]', roaeStyles.badge)}>
+          <Badge
+            variant="outline"
+            className={cn('shrink-0 gap-1.5 whitespace-nowrap text-[10px]', roaeStyles.badge)}
+          >
             <span
               aria-hidden="true"
               className={cn('size-1.5 rounded-full', roaeStyles.dot)}
@@ -252,47 +262,47 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
             {roaeSemaphore.label}
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-1.5">
+        <CardContent className="flex flex-1 flex-col justify-between gap-2">
           <div
             className={cn(
-              'font-numeric text-2xl font-bold tracking-tight tabular-nums',
+              'font-numeric text-2xl leading-none font-bold tracking-tight tabular-nums',
               roaeStyles.value
             )}
           >
             {formatPercent(totals.roae, 2)}
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span className="font-numeric tabular-nums">
+            <span className="whitespace-nowrap font-numeric tabular-nums">
               CoE: {formatPercent(resolvedParams.coeAnnual, 2)}
             </span>
             <span
               className={cn(
-                'font-numeric font-medium tabular-nums',
+                'whitespace-nowrap font-numeric font-medium tabular-nums',
                 roaeSpread >= 0
                   ? 'text-emerald-700 dark:text-emerald-400'
                   : 'text-rose-700 dark:text-rose-400'
               )}
             >
-              {formatSpreadPp(roaeSpread)} ({formatSpreadBps(roaeSpread)})
+              {formatSpreadPp(roaeSpread)}
             </span>
           </div>
         </CardContent>
       </Card>
 
-      {/* 3. RORAC Total */}
-      <Card size="sm">
+      {/* 3. RORAC */}
+      <Card size="sm" className="h-full justify-between">
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <div className="flex items-center gap-1.5">
-            <ShieldAlert className="size-3.5 text-muted-foreground" />
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              RORAC Total
+          <div className="flex min-w-0 items-center gap-1.5">
+            <ShieldAlert className="size-3.5 shrink-0 text-muted-foreground" />
+            <CardTitle className="whitespace-nowrap text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              RORAC
             </CardTitle>
             <Tooltip>
               <TooltipTrigger
                 render={
                   <span
                     tabIndex={0}
-                    className="inline-flex cursor-help text-muted-foreground/70 hover:text-foreground"
+                    className="inline-flex shrink-0 cursor-help text-muted-foreground/70 hover:text-foreground"
                   />
                 }
               >
@@ -312,54 +322,83 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
           </div>
           <Badge
             variant="outline"
-            className={cn('text-[10px]', SEMAPHORE_STYLES[roracStatus].badge)}
+            className={cn(
+              'shrink-0 whitespace-nowrap text-[10px]',
+              SEMAPHORE_STYLES[roracStatus].badge
+            )}
           >
-            Capital Econômico
+            Cap. Econômico
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-1.5">
-          <div className="font-numeric text-2xl font-bold tracking-tight text-foreground tabular-nums">
+        <CardContent className="flex flex-1 flex-col justify-between gap-2">
+          <div className="font-numeric text-2xl leading-none font-bold tracking-tight text-foreground tabular-nums">
             {formatPercent(totals.rorac, 2)}
           </div>
           <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span>CER Médio</span>
-            <span className="font-numeric font-medium text-foreground/85 tabular-nums">
+            <span className="whitespace-nowrap">CER Médio</span>
+            <span className="whitespace-nowrap font-numeric font-medium text-foreground/85 tabular-nums">
               {formatCompactCurrency(totals.averageCer)}
             </span>
           </div>
         </CardContent>
       </Card>
 
-      {/* 4. Lucro Econômico (EVA) */}
+      {/* 4. EVA */}
       <Card
         size="sm"
-        className={cn('border-l-2 transition-colors', evaStyles.accentBorder)}
+        className={cn(
+          'h-full justify-between border-l-2 transition-colors',
+          evaStyles.accentBorder
+        )}
       >
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             {totals.economicProfit >= 0 ? (
-              <TrendingUp className="size-3.5 text-emerald-500" />
+              <TrendingUp className="size-3.5 shrink-0 text-emerald-500" />
             ) : (
-              <TrendingDown className="size-3.5 text-rose-500" />
+              <TrendingDown className="size-3.5 shrink-0 text-rose-500" />
             )}
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Lucro Econômico (EVA)
+            <CardTitle className="whitespace-nowrap text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              EVA
             </CardTitle>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span
+                    tabIndex={0}
+                    className="inline-flex shrink-0 cursor-help text-muted-foreground/70 hover:text-foreground"
+                  />
+                }
+              >
+                <Info className="size-3" />
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <div className="space-y-0.5 text-[11px]">
+                  <div className="font-medium">Lucro Econômico (EVA)</div>
+                  <div className="font-numeric tabular-nums">
+                    BDI deduzido do Custo de Capital Regulatório
+                  </div>
+                </div>
+              </TooltipContent>
+            </Tooltip>
           </div>
-          <Badge variant="outline" className={cn('text-[10px]', evaStyles.badge)}>
+          <Badge
+            variant="outline"
+            className={cn('shrink-0 whitespace-nowrap text-[10px]', evaStyles.badge)}
+          >
             {totals.economicProfit >= 0 ? 'Criação de Valor' : 'Destruição de Valor'}
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-1.5">
+        <CardContent className="flex flex-1 flex-col justify-between gap-2">
           <Tooltip>
             <TooltipTrigger
               render={
-                <span className="inline-block cursor-default" />
+                <span className="inline-block w-fit cursor-default" />
               }
             >
               <div
                 className={cn(
-                  'font-numeric text-2xl font-bold tracking-tight tabular-nums',
+                  'font-numeric text-2xl leading-none font-bold tracking-tight tabular-nums',
                   evaStyles.value
                 )}
               >
@@ -373,37 +412,62 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
             </TooltipContent>
           </Tooltip>
           <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span>Custo de Capital deduzido</span>
-            <span className="font-numeric font-medium text-foreground/85 tabular-nums">
+            <span className="whitespace-nowrap">Custo de Capital</span>
+            <span className="whitespace-nowrap font-numeric font-medium text-foreground/85 tabular-nums">
               -{formatCompactCurrency(totalCostOfCapital)}
             </span>
           </div>
         </CardContent>
       </Card>
 
-      {/* 5. BDI Total */}
-      <Card size="sm">
+      {/* 5. BDI */}
+      <Card size="sm" className="h-full justify-between">
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <div className="flex items-center gap-1.5">
-            <BadgeDollarSign className="size-3.5 text-muted-foreground" />
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              BDI Total
+          <div className="flex min-w-0 items-center gap-1.5">
+            <BadgeDollarSign className="size-3.5 shrink-0 text-muted-foreground" />
+            <CardTitle className="whitespace-nowrap text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              BDI
             </CardTitle>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span
+                    tabIndex={0}
+                    className="inline-flex shrink-0 cursor-help text-muted-foreground/70 hover:text-foreground"
+                  />
+                }
+              >
+                <Info className="size-3" />
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <div className="space-y-0.5 text-[11px]">
+                  <div className="font-medium">
+                    Benefício Depois de Impostos (Lucro Líq. Gerencial)
+                  </div>
+                  <div className="font-numeric tabular-nums">
+                    MOB acumulado: {formatCurrency(totals.mob, currency)}
+                  </div>
+                </div>
+              </TooltipContent>
+            </Tooltip>
           </div>
-          <Badge variant="secondary" className="font-numeric text-[10px] tabular-nums">
+          <Badge
+            variant="secondary"
+            className="shrink-0 whitespace-nowrap font-numeric text-[10px] tabular-nums"
+          >
             Margem {Number.isFinite(netMargin) ? formatPercent(netMargin, 1) : '—'}
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-1.5">
+        <CardContent className="flex flex-1 flex-col justify-between gap-2">
           <Tooltip>
             <TooltipTrigger
               render={
-                <span className="inline-block cursor-default" />
+                <span className="inline-block w-fit cursor-default" />
               }
             >
               <div
                 className={cn(
-                  'font-numeric text-2xl font-bold tracking-tight tabular-nums',
+                  'font-numeric text-2xl leading-none font-bold tracking-tight tabular-nums',
                   bdiPositive
                     ? 'text-foreground'
                     : 'text-rose-700 dark:text-rose-400'
@@ -421,42 +485,42 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
             </TooltipContent>
           </Tooltip>
           <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span>Lucro Líq. Gerencial · MOB</span>
-            <span className="font-numeric font-medium text-foreground/85 tabular-nums">
+            <span className="whitespace-nowrap">MOB Acumulado</span>
+            <span className="whitespace-nowrap font-numeric font-medium text-foreground/85 tabular-nums">
               {formatCompactCurrency(totals.mob)}
             </span>
           </div>
         </CardContent>
       </Card>
 
-      {/* 6. RWA Médio Total */}
-      <Card size="sm">
+      {/* 6. RWA Médio */}
+      <Card size="sm" className="h-full justify-between">
         <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <div className="flex items-center gap-1.5">
-            <Landmark className="size-3.5 text-muted-foreground" />
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              RWA Médio Total
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Landmark className="size-3.5 shrink-0 text-muted-foreground" />
+            <CardTitle className="whitespace-nowrap text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              RWA Médio
             </CardTitle>
           </div>
           <Badge
             variant="outline"
             className={cn(
-              'font-mono text-[10px] font-semibold tracking-wider',
+              'shrink-0 whitespace-nowrap font-mono text-[10px] font-semibold tracking-wider',
               APPROACH_BADGE_STYLES[resolvedParams.approach]
             )}
           >
             {resolvedParams.approach}
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-1.5">
-          <div className="flex items-baseline justify-between gap-2">
+        <CardContent className="flex flex-1 flex-col justify-between gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <span className="inline-block cursor-default" />
+                  <span className="inline-block w-fit cursor-default" />
                 }
               >
-                <div className="font-numeric text-2xl font-bold tracking-tight text-foreground tabular-nums">
+                <div className="whitespace-nowrap font-numeric text-2xl leading-none font-bold tracking-tight text-foreground tabular-nums">
                   {formatCompactCurrency(totals.averageRwa)}
                 </div>
               </TooltipTrigger>
@@ -473,31 +537,30 @@ export function SimulatorKpiCards({ result }: SimulatorKpiCardsProps) {
                 </div>
               </TooltipContent>
             </Tooltip>
-            <span className="font-numeric text-[11px] font-medium text-muted-foreground tabular-nums">
-              Cap. Reg.: {formatCompactCurrency(totals.averageRegCapital)}
+            <span className="whitespace-nowrap font-numeric text-[11px] font-medium text-muted-foreground tabular-nums">
+              Cap. {formatCompactCurrency(totals.averageRegCapital)}
             </span>
           </div>
 
           <div className="space-y-1">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-[var(--chart-2)] transition-all"
                 style={{ width: `${creditBarPct}%` }}
               />
             </div>
             <div className="flex items-center justify-between gap-2 font-numeric text-[10px] text-muted-foreground tabular-nums">
-              <span>
-                Créd. {formatCompactCurrency(totals.averageRwaCredit)} (
-                {formatPercent(rwaCreditShare, 0)})
+              <span className="whitespace-nowrap">
+                Créd. {formatPercent(rwaCreditShare, 0)}
               </span>
-              <span>
-                Op. {formatCompactCurrency(totals.averageRwaOperational)} (
-                {formatPercent(rwaOperationalShare, 0)})
+              <span className="whitespace-nowrap">
+                Op. {formatPercent(rwaOperationalShare, 0)}
               </span>
             </div>
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   Activity,
   BadgeDollarSign,
   Briefcase,
+  CheckCircle2,
   Copy,
   Landmark,
   Layers,
@@ -17,6 +18,7 @@ import {
   Trash2,
   TrendingDown,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import {
   Bar,
@@ -48,6 +50,8 @@ import {
   getRorwaSemaphore,
   type SemaphoreStatus,
 } from '@/components/simulator/types';
+import { consumeQueuedPortfolioOperation } from '@/components/simulator/operation-bridge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -323,7 +327,31 @@ export function PortfolioWorkspace() {
   );
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<CustomOperationDraft>(DEFAULT_DRAFT);
+  const [importedOpName, setImportedOpName] = React.useState<string | null>(null);
   const nextIdRef = React.useRef(10);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const staged = consumeQueuedPortfolioOperation();
+      if (!staged) return;
+      const opInput = formStateToOperationInput(staged);
+      const opName =
+        staged.operationName?.trim() || `${staged.segment} · ${staged.product}`;
+      nextIdRef.current += 1;
+      const importedItem: PortfolioItem = {
+        id: `sim-${nextIdRef.current}`,
+        name: `${opName} (Simulador)`,
+        input: opInput,
+      };
+      setItems((prev) => [...prev, importedItem]);
+      setImportedOpName(opName);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const portfolio = React.useMemo(
     () => calculatePortfolio(items.map((item) => item.input)),
@@ -520,6 +548,33 @@ export function PortfolioWorkspace() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
+      {importedOpName && (
+        <Alert className="items-center border-emerald-500/40 bg-emerald-500/8 py-2.5 text-emerald-800 dark:text-emerald-300">
+          <CheckCircle2 className="size-4" />
+          <div className="col-start-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <AlertTitle className="text-xs font-semibold">
+                Operação importada do Simulador adicionada ao Portfólio
+              </AlertTitle>
+              <AlertDescription className="text-xs text-current/85">
+                &ldquo;{importedOpName}&rdquo; foi incluída na cesta e já compõe a
+                consolidação ponderada pelo RWA.
+              </AlertDescription>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setImportedOpName(null)}
+              className="h-7 shrink-0 whitespace-nowrap text-xs text-foreground"
+            >
+              <X className="size-3.5" />
+              Dispensar
+            </Button>
+          </div>
+        </Alert>
+      )}
+
       {/* Cabeçalho Institucional + Controles de Lote */}
       <section className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
         <div className="space-y-1">

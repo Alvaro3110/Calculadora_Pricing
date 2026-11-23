@@ -202,3 +202,13 @@
 - Resultado do Harness & Build: PASS (222/222 testes em 13 arquivos, 0 erros tsc/arch/eslint, next build 100% OK)
 - Status do Projeto: 100% CONCLUÍDO (12/12 features PASS)
 ==========================================================
+
+=== [2026-11-22 21:11:00] | FEATURE: FEAT-13 ===
+- O que foi implementado:
+  * src/components/simulator/types.ts: DEFAULT_SIMULATOR_STATE atualizado para iniciar com amortization: 'Mensal', upfrontFee: 0 e monthlyFee: 0 (mantendo os 5 IDs de SIMULATOR_PRESETS íntegros).
+  * src/components/simulator/input-panel.tsx: campos Fee Upfront e Fee Mensal usando AccountingInput allowEmpty com placeholder "Sem fee" quando zerados e badge "Sem fees · RemK ..." no cabeçalho.
+  * tests/harness/simulator-input.test.ts: novo teste garantindo padrão Mensal e totalFees === 0.
+  * feature_list.json atualizado com FEAT-13..FEAT-16 e FEAT-13 marcada com "passes": true.
+- Resultado do Harness: PASS (13/13 arquivos, 223/223 testes passando, 0 erros tsc/arch/eslint; src/engine/ intocado)
+- Próxima feature: FEAT-14 (Tema Light Corporativo Bradesco & Logo Vetorial Oficial)
+==========================================================

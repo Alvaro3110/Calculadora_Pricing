@@ -132,8 +132,8 @@ function emptyGuaranteeSlot(): FinancialGuaranteeFormSlot {
 }
 
 export const DEFAULT_SIMULATOR_STATE: SimulatorFormState = {
-  presetId: 'corp-bullet-10m',
-  operationName: 'Corporate Bullet 10MM',
+  presetId: '',
+  operationName: 'Operação Corporate 10MM',
   segment: 'Corporate',
   rating: 6.0,
   product: 'Capital de Giro / Resolução 63 / FGI',
@@ -141,7 +141,7 @@ export const DEFAULT_SIMULATOR_STATE: SimulatorFormState = {
   principal: 10_000_000,
   totalLimit: 10_000_000,
   spreadAnnualPct: 3.25,
-  upfrontFee: 50_000,
+  upfrontFee: 0,
   monthlyFee: 0,
   isLargeCorporate: false,
   applySmeFactor: false,
@@ -149,7 +149,7 @@ export const DEFAULT_SIMULATOR_STATE: SimulatorFormState = {
   turnoverEur: 60,
   termMonths: 36,
   graceMonths: 0,
-  amortization: 'Bullet',
+  amortization: 'Mensal',
   interestFrequency: 'Mensal',
   customAmortizations: {},
   financialGuarantees: [emptyGuaranteeSlot(), emptyGuaranteeSlot(), emptyGuaranteeSlot()],
@@ -174,7 +174,13 @@ export const SIMULATOR_PRESETS: SimulatorPreset[] = [
     label: 'Corporate Bullet 10MM',
     description: 'Capital de Giro 36m Bullet, Rating 6.0, Spread 3,25% a.a.',
     badge: 'IRB',
-    state: DEFAULT_SIMULATOR_STATE,
+    state: {
+      ...DEFAULT_SIMULATOR_STATE,
+      presetId: 'corp-bullet-10m',
+      operationName: 'Corporate Bullet 10MM',
+      upfrontFee: 50_000,
+      amortization: 'Bullet',
+    },
   },
   {
     id: 'giro-garantia-usd',

@@ -10,6 +10,19 @@ import {
 } from "@/components/simulator/types";
 
 describe("FEAT-09 — Simulator Input Mapping & Presets Harness", () => {
+  it("DEFAULT_SIMULATOR_STATE inicia com Amortização Mensal e sem fees preenchidos (FEAT-13)", () => {
+    expect(DEFAULT_SIMULATOR_STATE.amortization).toBe("Mensal");
+    expect(DEFAULT_SIMULATOR_STATE.upfrontFee).toBe(0);
+    expect(DEFAULT_SIMULATOR_STATE.monthlyFee).toBe(0);
+
+    const opInput = formStateToOperationInput(DEFAULT_SIMULATOR_STATE);
+    const result = calculateOperation(opInput);
+
+    expect(result.totals.totalFees).toBe(0);
+    expect(result.monthly).toHaveLength(DEFAULT_SIMULATOR_STATE.termMonths);
+    expect(Math.abs(result.monthly[result.monthly.length - 1].endingBalance)).toBeLessThan(1e-6);
+  });
+
   it("deve conter exatamente os 5 presets institucionais configurados e executar calculateOperation sem erros", () => {
     expect(SIMULATOR_PRESETS).toHaveLength(5);
 

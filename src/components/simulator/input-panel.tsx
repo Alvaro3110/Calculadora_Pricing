@@ -4,19 +4,27 @@ import * as React from "react";
 import {
   Activity,
   AlertTriangle,
-  Building2,
-  CalendarClock,
-  Layers,
+  ArrowRight,
   RotateCcw,
   Shield,
   SlidersHorizontal,
   Sparkles,
+  Wallet,
 } from "lucide-react";
 
 import oracleData from "@/data/oracle-tables.json";
-import type { DerivativeAssetClass } from "@/engine/risk-and-capital";
+import { resolveRwaApproach } from "@/engine/calculator";
+import {
+  calculateDerivativeEAD,
+  type DerivativeAssetClass,
+} from "@/engine/risk-and-capital";
 import type { AmortizationSystem, InterestFrequency } from "@/engine/schedule";
 import type { SegmentName } from "@/engine/types";
+import {
+  AccountingInput,
+  formatAccountingCurrency,
+} from "@/components/simulator/accounting-input";
+import { IrregularAmortizationDialog } from "@/components/simulator/irregular-amortization-dialog";
 import {
   AMORTIZATION_OPTIONS,
   CREDIT_PRODUCTS,
@@ -27,24 +35,16 @@ import {
   RATING_OPTIONS,
   SEGMENT_OPTIONS,
   SIMULATOR_PRESETS,
-  formatCurrency,
+  formStateToOperationInput,
+  formatCompactCurrency,
   formatPercent,
   type FinancialGuaranteeFormSlot,
   type SimulatorFormState,
 } from "@/components/simulator/types";
-import { IrregularAmortizationDialog } from "@/components/simulator/irregular-amortization-dialog";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -53,32 +53,55 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export interface SimulatorInputPanelProps {
   value: SimulatorFormState;
   onChange: (next: SimulatorFormState) => void;
   onReset?: () => void;
+  onCalculate?: () => void;
 }
 
 const RATING_BY_KEY = new Map(
   oracleData.ratings.map((row) => [row.rating.toFixed(1), row])
 );
 
+const NON_FINANCIAL_GUARANTEES = oracleData.non_financial_guarantees;
+
+// PTAX EUR extraído da aba PTAX_COE_PROXY (2ª entrada da tabela currencies do Oracle: 6,437672 BRL/EUR)
+const PTAX_EUR_BRL = Object.values(oracleData.currencies)[1] ?? 6.437672;
+
+const MISMATCH_HAIRCUT = oracleData.constants.currency_mismatch_haircut;
+
+const MISMATCH_HAIRCUT_LABEL = `+${(MISMATCH_HAIRCUT * 100).toLocaleString(
+  "pt-BR",
+  {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }
+)}% FX`;
+
 const RC_TYPE_LABELS: Record<"REC" | "FULL" | "ZERO", string> = {
-  REC: "REC (35,5% Notional)",
-  FULL: "FULL (100% Notional)",
-  ZERO: "ZERO (0% — MtM Nulo)",
+  REC: "REC/EPE (35,5%)",
+  FULL: "FULL (100%)",
+  ZERO: "ZERO (0%)",
 };
 
-const MISMATCH_HAIRCUT_LABEL = `+${(
-  oracleData.constants.currency_mismatch_haircut * 100
-).toLocaleString("pt-BR", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})}% Haircut Cambial`;
+// Classes padronizadas do Grid Financeiro (Etapa 1 em 2 colunas largas)
+const SECTION_HEADER_CLS =
+  "flex items-center justify-between rounded-md bg-muted/60 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-foreground";
+
+const KV_ROW_CLS =
+  "grid grid-cols-[1fr_180px] items-center gap-2 border-b border-border/40 py-1.5";
+
+const EDITABLE_INPUT_CLS =
+  "h-8 w-full border-amber-300/60 bg-amber-50/70 text-right font-mono text-xs tabular-nums dark:border-amber-700/50 dark:bg-amber-950/20";
+
+const EDITABLE_SELECT_CLS =
+  "h-8 w-full border-amber-300/60 bg-amber-50/70 text-xs dark:border-amber-700/50 dark:bg-amber-950/20";
+
+const DERIVED_VALUE_CLS =
+  "truncate text-right text-xs font-medium tabular-nums text-muted-foreground";
 
 function getRatingPd(rating: number, segment: SegmentName): number {
   const row = RATING_BY_KEY.get(rating.toFixed(1));
@@ -86,50 +109,219 @@ function getRatingPd(rating: number, segment: SegmentName): number {
   return segment === "SCIB" ? row.pd_rwa_scib : row.pd_rwa_corporate;
 }
 
-function parseNumericInput(raw: string, fallback = 0): number {
-  if (raw.trim() === "") return 0;
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
 function getSaccrFactor(assetClass: DerivativeAssetClass): number {
   return oracleData.saccr_factors[assetClass].sf;
+}
+
+function parseOptionalOverride(raw: string): number | null {
+  if (raw.trim() === "") return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function formatEurCompact(eurAmount: number): string {
+  if (!Number.isFinite(eurAmount) || eurAmount <= 0) return "€ 0";
+  if (eurAmount >= 1_000_000) {
+    return `€ ${(eurAmount / 1_000_000).toLocaleString("pt-BR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })} MM`;
+  }
+  if (eurAmount >= 1_000) {
+    return `€ ${(eurAmount / 1_000).toLocaleString("pt-BR", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    })}k`;
+  }
+  return `€ ${eurAmount.toLocaleString("pt-BR", {
+    maximumFractionDigits: 0,
+  })}`;
+}
+
+function SectionHeader({
+  icon,
+  title,
+  badge,
+}: {
+  icon?: React.ReactNode;
+  title: string;
+  badge?: React.ReactNode;
+}) {
+  return (
+    <div className={SECTION_HEADER_CLS}>
+      <span className="flex items-center gap-1.5">
+        {icon}
+        <span>{title}</span>
+      </span>
+      {badge}
+    </div>
+  );
+}
+
+function KvRow({
+  label,
+  htmlFor,
+  hint,
+  rangeHint,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  hint?: string;
+  rangeHint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={KV_ROW_CLS}>
+      <div className="flex min-w-0 items-center gap-1.5">
+        {htmlFor ? (
+          <Label
+            htmlFor={htmlFor}
+            className="block truncate text-xs font-normal text-foreground"
+            title={hint ?? label}
+          >
+            {label}
+          </Label>
+        ) : (
+          <span
+            className="block truncate text-xs text-muted-foreground"
+            title={hint ?? label}
+          >
+            {label}
+          </span>
+        )}
+        {rangeHint && (
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground">
+            {rangeHint}
+          </span>
+        )}
+      </div>
+      <div className="flex min-w-0 items-center justify-end">{children}</div>
+    </div>
+  );
 }
 
 export function SimulatorInputPanel({
   value,
   onChange,
   onReset,
+  onCalculate,
 }: SimulatorInputPanelProps) {
+  const [nonFinGuaranteeName, setNonFinGuaranteeName] =
+    React.useState<string>("Nenhuma");
+
   const segmentConfig = oracleData.segments[value.segment];
-  const activePreset = SIMULATOR_PRESETS.find((p) => p.id === value.presetId);
   const currentRatingPd = getRatingPd(value.rating, value.segment);
   const guarantorPd = getRatingPd(
     value.personalGuarantee.guarantorRating,
     value.segment
   );
 
+  // Campos derivados calculados exclusivamente a partir do Oracle e motor
+  const opInputPreview = React.useMemo(
+    () => formStateToOperationInput(value),
+    [value]
+  );
+
+  const resolvedApproach = React.useMemo(
+    () => resolveRwaApproach(opInputPreview, segmentConfig.default_model),
+    [opInputPreview, segmentConfig.default_model]
+  );
+
+  const derivedTurnoverEur =
+    value.turnoverBrl > 0 ? value.turnoverBrl / PTAX_EUR_BRL : 0;
+
+  const derivedPorte = value.isLargeCorporate
+    ? "Large Corporate"
+    : value.applySmeFactor
+      ? "SME (Pymes)"
+      : "Padrão";
+
+  const isMrg = value.segment === "SCIB" || value.isLargeCorporate;
+
   const smeFactorPreview =
     value.turnoverBrl <= oracleData.constants.sme_factor_threshold_brl
       ? oracleData.constants.sme_factor_low
       : oracleData.constants.sme_factor_high;
 
-  const maxGrace = Math.min(60, Math.max(0, value.termMonths - 1));
+  const maxGrace = Math.max(0, value.termMonths - 1);
   const clampedGrace = Math.min(maxGrace, Math.max(0, value.graceMonths));
 
+  // Exibição estritamente condicional para produtos derivativos
   const isDerivProduct =
     value.product === "Derivativo" || value.product.includes("+ Derivativo");
   const isPureDerivProduct = value.product === "Derivativo";
-  const isDerivativeActive = isDerivProduct || value.derivative.enabled;
 
-  const activeGuaranteesCount = value.financialGuarantees.filter(
+  const derivPreview = React.useMemo(() => {
+    if (!isDerivProduct) return null;
+    const rcParsed = parseOptionalOverride(
+      value.derivative.replacementCostOverride
+    );
+    const notionalParsed = parseOptionalOverride(
+      value.derivative.notionalOverride
+    );
+
+    return calculateDerivativeEAD({
+      notional:
+        notionalParsed !== null && notionalParsed >= 0
+          ? notionalParsed
+          : Math.max(1, value.principal),
+      assetClass: value.derivative.assetClass,
+      month: 1,
+      termMonths: Math.max(1, value.termMonths),
+      replacementCost: rcParsed !== null ? rcParsed : undefined,
+      derivativeType: value.derivative.derivativeType,
+    });
+  }, [isDerivProduct, value.derivative, value.principal, value.termMonths]);
+
+  // Cálculos derivados de garantias para badges e linhas read-only
+  const financialGuaranteeDetails = React.useMemo(() => {
+    return value.financialGuarantees.map((slot) => {
+      const opt = FINANCIAL_GUARANTEE_OPTIONS.find((o) => o.name === slot.name);
+      const baseHaircut = opt?.haircut ?? 0;
+      const fxMismatch = slot.enabled && slot.currency !== value.currency;
+      const totalHaircut = Math.min(
+        1,
+        baseHaircut + (fxMismatch ? MISMATCH_HAIRCUT : 0)
+      );
+      const mitigationValue =
+        slot.enabled && slot.value > 0
+          ? slot.value * Math.max(0, 1 - totalHaircut)
+          : 0;
+      return {
+        baseHaircut,
+        fxMismatch,
+        totalHaircut,
+        mitigationValue,
+      };
+    });
+  }, [value.financialGuarantees, value.currency]);
+
+  const activeFinancialCount = value.financialGuarantees.filter(
     (g) => g.enabled && g.value > 0
   ).length;
-  const hasFxMismatch = value.financialGuarantees.some(
-    (g) => g.enabled && g.currency !== value.currency
+  const activePersonalCount =
+    value.personalGuarantee.enabled &&
+    value.personalGuarantee.guaranteedValue > 0
+      ? 1
+      : 0;
+  const totalActiveGuarantees = activeFinancialCount + activePersonalCount;
+
+  const totalFinancialMitigation = financialGuaranteeDetails.reduce(
+    (acc, item) => acc + item.mitigationValue,
+    0
+  );
+  const hasFxMismatch = financialGuaranteeDetails.some((d) => d.fxMismatch);
+
+  const selectedNonFinGuarantee = NON_FINANCIAL_GUARANTEES.find(
+    (g) => g.name === nonFinGuaranteeName
   );
 
-  // Resumo da alocação irregular para exibição na Aba Fluxo
+  const totalFees =
+    Math.max(0, value.upfrontFee) +
+    Math.max(0, value.monthlyFee) * Math.max(1, value.termMonths);
+
+  // Resumo da alocação irregular
   const irregularEntries = Object.entries(value.customAmortizations)
     .map(([m, v]) => [Number(m), Number(v)] as const)
     .filter(
@@ -164,8 +356,8 @@ export function SimulatorInputPanel({
     });
   }
 
-  function handlePrincipalChange(raw: string) {
-    const nextPrincipal = Math.max(0, parseNumericInput(raw, value.principal));
+  function handlePrincipalChange(nextPrincipalRaw: number) {
+    const nextPrincipal = Math.max(1, nextPrincipalRaw);
     const shouldSyncLimit =
       value.totalLimit <= value.principal || value.totalLimit < nextPrincipal;
     patch({
@@ -174,9 +366,20 @@ export function SimulatorInputPanel({
     });
   }
 
+  function handleTurnoverBrlChange(nextTurnoverBrlRaw: number) {
+    const nextTurnoverBrl = Math.max(0, nextTurnoverBrlRaw);
+    const nextTurnoverEurMm = Number(
+      (nextTurnoverBrl / PTAX_EUR_BRL / 1_000_000).toFixed(2)
+    );
+    patch({
+      turnoverBrl: nextTurnoverBrl,
+      turnoverEur: nextTurnoverEurMm,
+    });
+  }
+
   function handleTermChange(nextTermRaw: number) {
     const nextTerm = Math.min(180, Math.max(1, Math.round(nextTermRaw || 1)));
-    const nextMaxGrace = Math.min(60, Math.max(0, nextTerm - 1));
+    const nextMaxGrace = Math.max(0, nextTerm - 1);
     const nextGrace = Math.min(value.graceMonths, nextMaxGrace);
     patch({
       termMonths: nextTerm,
@@ -214,8 +417,7 @@ export function SimulatorInputPanel({
 
   function handleProductChange(nextProduct: string) {
     const nextIsPure = nextProduct === "Derivativo";
-    const nextIsDeriv =
-      nextIsPure || nextProduct.includes("+ Derivativo");
+    const nextIsDeriv = nextIsPure || nextProduct.includes("+ Derivativo");
     patch({
       product: nextProduct,
       derivative: nextIsDeriv
@@ -226,1275 +428,1198 @@ export function SimulatorInputPanel({
               ? true
               : value.derivative.isPureDerivative,
           }
-        : value.derivative,
+        : {
+            ...value.derivative,
+            enabled: false,
+            isPureDerivative: false,
+          },
     });
   }
 
+  const guaranteesSummaryLabel =
+    totalActiveGuarantees > 0
+      ? totalFinancialMitigation > 0
+        ? `${totalActiveGuarantees} ${
+            totalActiveGuarantees === 1 ? "ativa" : "ativas"
+          } · Mitigação ${formatCompactCurrency(totalFinancialMitigation)}`
+        : `${totalActiveGuarantees} ${
+            totalActiveGuarantees === 1 ? "ativa" : "ativas"
+          }`
+      : "Nenhuma";
+
+  const spreadFormatted = `${value.spreadAnnualPct.toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}% a.a.`;
+
   return (
-    <Card className="flex h-full flex-col gap-0 py-0">
-      {/* Cabeçalho & Presets Rápidos */}
-      <CardHeader className="border-b px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="size-4 text-primary" />
-            <CardTitle className="text-sm font-semibold tracking-tight">
-              Parâmetros (INPUT)
-            </CardTitle>
-            <Badge
-              variant="secondary"
-              className="font-mono text-[10px] uppercase"
-            >
-              {segmentConfig.default_model}
-            </Badge>
-          </div>
+    <div className="space-y-5">
+      {/* ─────────────────────────────────────────────────────────────────── */}
+      {/* CABEÇALHO & CENÁRIOS RÁPIDOS (5 BOTÕES EM LINHA HORIZONTAL)         */}
+      {/* ─────────────────────────────────────────────────────────────────── */}
+      <Card className="gap-0 py-0">
+        <CardContent className="space-y-3 px-4 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="size-4 text-primary" />
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">
+                Parâmetros da Operação
+              </h2>
+              <Badge
+                variant="secondary"
+                className="h-5 px-2 font-mono text-[11px] tabular-nums uppercase"
+              >
+                {resolvedApproach}
+              </Badge>
+            </div>
 
-          {onReset && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={onReset}
-              title="Restaurar padrão"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <RotateCcw className="size-3" />
-              Reset
-            </Button>
-          )}
-        </div>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="inline-block size-2.5 rounded-xs border border-amber-400/80 bg-amber-100 dark:bg-amber-950/60" />
+                Editável
+              </span>
 
-        {/* Select de Presets */}
-        <div className="mt-2 space-y-2">
-          <div className="space-y-1">
-            <Label
-              htmlFor="preset-select"
-              className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground"
-            >
-              <Sparkles className="size-3 text-primary" />
-              Presets Rápidos
-            </Label>
-            <Select
-              value={value.presetId}
-              onValueChange={(next) => {
-                if (next) handleSelectPreset(next);
-              }}
-            >
-              <SelectTrigger id="preset-select" size="sm" className="w-full">
-                <SelectValue placeholder="Selecione um cenário...">
-                  {activePreset ? activePreset.label : value.operationName}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {SIMULATOR_PRESETS.map((preset) => (
-                  <SelectItem key={preset.id} value={preset.id}>
-                    <span className="flex items-center gap-2">
-                      <span className="font-medium">{preset.label}</span>
-                      <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
-                        {preset.badge}
-                      </Badge>
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Chips / Botões rápidos de 1 clique */}
-          <div className="flex flex-wrap gap-1">
-            {SIMULATOR_PRESETS.map((preset) => {
-              const isSelected = value.presetId === preset.id;
-              return (
+              {onReset && (
                 <Button
-                  key={preset.id}
                   type="button"
+                  variant="ghost"
                   size="sm"
-                  variant={isSelected ? "secondary" : "outline"}
-                  onClick={() => handleSelectPreset(preset.id)}
-                  className="h-6 px-2 text-[11px] font-medium"
-                  title={preset.description}
+                  onClick={onReset}
+                  title="Restaurar padrão"
+                  className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  {preset.label}
+                  <RotateCcw className="size-3.5" />
+                  Reset
                 </Button>
-              );
-            })}
-          </div>
-        </div>
-      </CardHeader>
-
-      {/* Abas de Entrada */}
-      <CardContent className="flex flex-1 flex-col overflow-hidden p-0">
-        <Tabs defaultValue="cadastro" className="flex flex-1 flex-col gap-0">
-          <div className="border-b px-4 py-2">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="cadastro" className="text-xs">
-                <Building2 className="size-3.5" />
-                Cadastro
-              </TabsTrigger>
-              <TabsTrigger value="fluxo" className="text-xs">
-                <CalendarClock className="size-3.5" />
-                Fluxo
-              </TabsTrigger>
-              <TabsTrigger value="garantias" className="text-xs">
-                <Shield className="size-3.5" />
-                Garantias
-                {(activeGuaranteesCount > 0 ||
-                  value.personalGuarantee.enabled ||
-                  isDerivativeActive) && (
-                  <Badge
-                    variant="secondary"
-                    className="ml-0.5 h-4 min-w-4 px-1 text-[10px]"
-                  >
-                    {activeGuaranteesCount +
-                      (value.personalGuarantee.enabled ? 1 : 0) +
-                      (isDerivativeActive ? 1 : 0)}
-                  </Badge>
-                )}
-              </TabsTrigger>
-            </TabsList>
+              )}
+            </div>
           </div>
 
-          <ScrollArea className="flex-1">
-            <div className="p-4">
-              {/* ─────────────────────────────────────────────────────────────── */}
-              {/* ABA 1: CADASTRO & PREÇO                                         */}
-              {/* ─────────────────────────────────────────────────────────────── */}
-              <TabsContent value="cadastro" className="mt-0 space-y-4">
-                {/* Segmento e Rating */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="segment-select" className="text-xs">
-                      Segmento
-                    </Label>
-                    <Select
-                      value={value.segment}
-                      onValueChange={(next) => {
-                        if (next) patch({ segment: next as SegmentName });
-                      }}
-                    >
-                      <SelectTrigger
-                        id="segment-select"
-                        size="sm"
-                        className="w-full"
-                      >
-                        <SelectValue>{value.segment}</SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SEGMENT_OPTIONS.map((seg) => (
-                          <SelectItem key={seg} value={seg}>
-                            <span className="flex w-full items-center justify-between gap-2">
-                              <span>{seg}</span>
-                              <span className="font-mono text-[10px] text-muted-foreground">
-                                {oracleData.segments[seg].default_model}
-                              </span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="rating-select" className="text-xs">
-                        Rating Interno
-                      </Label>
-                      <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                        PD {formatPercent(currentRatingPd, 2)}
-                      </span>
-                    </div>
-                    <Select
-                      value={value.rating.toFixed(1)}
-                      onValueChange={(next) => {
-                        if (!next) return;
-                        const parsed = Number.parseFloat(next);
-                        if (Number.isFinite(parsed)) {
-                          patch({ rating: parsed });
-                        }
-                      }}
-                    >
-                      <SelectTrigger
-                        id="rating-select"
-                        size="sm"
-                        className="w-full font-mono tabular-nums"
-                      >
-                        <SelectValue>
-                          {value.rating.toFixed(1)} · PD{" "}
-                          {formatPercent(currentRatingPd, 2)}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {RATING_OPTIONS.map((r) => {
-                          const key = r.toFixed(1);
-                          const pd = getRatingPd(r, value.segment);
-                          return (
-                            <SelectItem
-                              key={key}
-                              value={key}
-                              className="font-mono text-xs tabular-nums"
-                            >
-                              {key} — PD {formatPercent(pd, 2)}
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {/* Produto */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="product-select" className="text-xs">
-                    Produto
-                  </Label>
-                  <Select
-                    value={value.product}
-                    onValueChange={(next) => {
-                      if (next) handleProductChange(next);
-                    }}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="size-3 text-primary" />
+              Cenários Rápidos:
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {SIMULATOR_PRESETS.map((preset) => {
+                const isSelected = value.presetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="xs"
+                    variant={isSelected ? "default" : "outline"}
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectPreset(preset.id)}
+                    className="h-7 px-2.5 text-xs font-medium"
+                    title={preset.description}
                   >
-                    <SelectTrigger
-                      id="product-select"
-                      size="sm"
-                      className="w-full"
-                    >
-                      <SelectValue>{value.product}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CREDIT_PRODUCTS.map((prod) => (
-                        <SelectItem key={prod} value={prod}>
-                          {prod}
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ─────────────────────────────────────────────────────────────────── */}
+      {/* GRID 2 COLUNAS LARGAS NO DESKTOP                                    */}
+      {/* ─────────────────────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        {/* ═══════════════════════════════════════════════════════════════ */}
+        {/* COLUNA ESQUERDA: CADASTRO → PRECIFICAÇÃO → FLUXO                */}
+        {/* ═══════════════════════════════════════════════════════════════ */}
+        <Card className="gap-0 py-0">
+          <CardContent className="space-y-5 p-4">
+            {/* SEÇÃO 1: CADASTRO */}
+            <section className="space-y-0.5" aria-label="Cadastro">
+              <SectionHeader title="Cadastro" />
+
+              <KvRow label="Segmento" htmlFor="segment-select">
+                <Select
+                  value={value.segment}
+                  onValueChange={(next) => {
+                    if (next) patch({ segment: next as SegmentName });
+                  }}
+                >
+                  <SelectTrigger
+                    id="segment-select"
+                    className={EDITABLE_SELECT_CLS}
+                  >
+                    <SelectValue>{value.segment}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SEGMENT_OPTIONS.map((seg) => (
+                      <SelectItem key={seg} value={seg} className="text-xs">
+                        <span className="flex w-full items-center justify-between gap-2">
+                          <span>{seg}</span>
+                          <span className="font-mono text-[10px] text-muted-foreground">
+                            {oracleData.segments[seg].default_model}
+                          </span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </KvRow>
+
+              <KvRow label="Rating Interno" htmlFor="rating-select">
+                <Select
+                  value={value.rating.toFixed(1)}
+                  onValueChange={(next) => {
+                    if (!next) return;
+                    const parsed = Number.parseFloat(next);
+                    if (Number.isFinite(parsed)) {
+                      patch({ rating: parsed });
+                    }
+                  }}
+                >
+                  <SelectTrigger
+                    id="rating-select"
+                    className={`${EDITABLE_SELECT_CLS} font-mono tabular-nums`}
+                  >
+                    <SelectValue>
+                      {value.rating.toFixed(1)} ·{" "}
+                      {formatPercent(currentRatingPd, 2)}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RATING_OPTIONS.map((r) => {
+                      const key = r.toFixed(1);
+                      const pd = getRatingPd(r, value.segment);
+                      return (
+                        <SelectItem
+                          key={key}
+                          value={key}
+                          className="font-mono text-xs tabular-nums"
+                        >
+                          {key} — PD {formatPercent(pd, 2)}
                         </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </KvRow>
 
-                {/* Moeda e Spread All-in */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="currency-select" className="text-xs">
-                      Moeda
-                    </Label>
-                    <Select
-                      value={value.currency}
-                      onValueChange={(next) => {
-                        if (next) patch({ currency: next });
-                      }}
+              <KvRow label="Produto" htmlFor="product-select">
+                <Select
+                  value={value.product}
+                  onValueChange={(next) => {
+                    if (next) handleProductChange(next);
+                  }}
+                >
+                  <SelectTrigger
+                    id="product-select"
+                    className={EDITABLE_SELECT_CLS}
+                  >
+                    <SelectValue className="truncate">
+                      {value.product}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CREDIT_PRODUCTS.map((prod) => (
+                      <SelectItem key={prod} value={prod} className="text-xs">
+                        {prod}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </KvRow>
+
+              <KvRow label="Faturamento (BRL)" htmlFor="turnover-brl-input">
+                <AccountingInput
+                  id="turnover-brl-input"
+                  mode="currency"
+                  currency="BRL"
+                  min={0}
+                  value={value.turnoverBrl}
+                  onValueChange={handleTurnoverBrlChange}
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
+
+              <KvRow
+                label="Large Corporate (> 500M EUR)"
+                htmlFor="large-corp-switch"
+                hint="Aplica LGD F-IRB 40% e zera CCF revolving"
+              >
+                <Switch
+                  id="large-corp-switch"
+                  checked={value.isLargeCorporate}
+                  onCheckedChange={(checked) =>
+                    patch({ isLargeCorporate: checked })
+                  }
+                />
+              </KvRow>
+
+              <KvRow
+                label="Elegível Pymes (SME)"
+                htmlFor="sme-switch"
+                hint="Fator redutor de RWA (≤ 2,5MM BRL: 76,19% | > 2,5MM: 85,00%)"
+              >
+                <div className="flex items-center gap-1.5">
+                  {value.applySmeFactor && (
+                    <Badge
+                      variant="outline"
+                      className="h-4 border-emerald-500/40 bg-emerald-500/10 px-1 font-mono text-[10px] tabular-nums text-emerald-600 dark:text-emerald-400"
                     >
-                      <SelectTrigger
-                        id="currency-select"
-                        size="sm"
-                        className="w-full font-mono"
+                      {formatPercent(smeFactorPreview, 2)}
+                    </Badge>
+                  )}
+                  <Switch
+                    id="sme-switch"
+                    checked={value.applySmeFactor}
+                    onCheckedChange={(checked) =>
+                      patch({ applySmeFactor: checked })
+                    }
+                  />
+                </div>
+              </KvRow>
+
+              {/* Campos Derivados / Automáticos (Read-Only) */}
+              <KvRow label="Porte">
+                <span className={DERIVED_VALUE_CLS}>{derivedPorte}</span>
+              </KvRow>
+
+              <KvRow label="Classificação">
+                <span className={DERIVED_VALUE_CLS}>{resolvedApproach}</span>
+              </KvRow>
+
+              <KvRow label="é MRG?">
+                <span className={DERIVED_VALUE_CLS}>
+                  {isMrg ? "Sim" : "Não"}
+                </span>
+              </KvRow>
+
+              <KvRow
+                label="Faturamento em EUR"
+                hint={`Calculado via PTAX EUR (${PTAX_EUR_BRL.toLocaleString(
+                  "pt-BR",
+                  { minimumFractionDigits: 4, maximumFractionDigits: 4 }
+                )} BRL/EUR)`}
+              >
+                <span className={DERIVED_VALUE_CLS}>
+                  {formatEurCompact(derivedTurnoverEur)}
+                </span>
+              </KvRow>
+            </section>
+
+            {/* SEÇÃO 2: PRECIFICAÇÃO */}
+            <section className="space-y-0.5" aria-label="Precificação">
+              <SectionHeader title="Precificação" />
+
+              <KvRow label="Moeda" htmlFor="currency-select">
+                <Select
+                  value={value.currency}
+                  onValueChange={(next) => {
+                    if (next) patch({ currency: next });
+                  }}
+                >
+                  <SelectTrigger
+                    id="currency-select"
+                    className={`${EDITABLE_SELECT_CLS} font-mono`}
+                  >
+                    <SelectValue>{value.currency}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CURRENCY_OPTIONS.map((cur) => (
+                      <SelectItem
+                        key={cur}
+                        value={cur}
+                        className="font-mono text-xs"
                       >
-                        <SelectValue>{value.currency}</SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CURRENCY_OPTIONS.map((cur) => (
-                          <SelectItem
-                            key={cur}
-                            value={cur}
-                            className="font-mono"
-                          >
-                            {cur}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                        {cur}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </KvRow>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="spread-input" className="text-xs">
-                      Spread All-in (% a.a.)
-                    </Label>
-                    <Input
-                      id="spread-input"
-                      type="number"
-                      min={0}
-                      max={100}
-                      step="0.05"
-                      value={value.spreadAnnualPct}
-                      onChange={(e) =>
-                        patch({
-                          spreadAnnualPct: Math.max(
-                            0,
-                            parseNumericInput(e.target.value, 0)
-                          ),
-                        })
-                      }
-                      className="font-mono tabular-nums"
-                    />
-                  </div>
-                </div>
+              <KvRow
+                label={`Principal (${value.currency})`}
+                htmlFor="principal-input"
+              >
+                <AccountingInput
+                  id="principal-input"
+                  mode="currency"
+                  currency={value.currency}
+                  min={1}
+                  value={value.principal}
+                  onValueChange={handlePrincipalChange}
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
 
-                {/* Principal & Limite Total */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="principal-input" className="text-xs">
-                      Principal ({value.currency})
-                    </Label>
-                    <Input
-                      id="principal-input"
-                      type="number"
-                      min={1}
-                      step="100000"
-                      value={value.principal}
-                      onChange={(e) => handlePrincipalChange(e.target.value)}
-                      className="font-mono tabular-nums"
-                    />
-                  </div>
+              <KvRow
+                label={`Limite Total (${value.currency})`}
+                htmlFor="limit-input"
+              >
+                <AccountingInput
+                  id="limit-input"
+                  mode="currency"
+                  currency={value.currency}
+                  min={value.principal}
+                  value={value.totalLimit}
+                  onValueChange={(next) =>
+                    patch({
+                      totalLimit: Math.max(value.principal, next),
+                    })
+                  }
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="limit-input" className="text-xs">
-                      Limite Total ({value.currency})
-                    </Label>
-                    <Input
-                      id="limit-input"
-                      type="number"
-                      min={value.principal}
-                      step="100000"
-                      value={value.totalLimit}
-                      onChange={(e) =>
-                        patch({
-                          totalLimit: Math.max(
-                            value.principal,
-                            parseNumericInput(e.target.value, value.principal)
-                          ),
-                        })
-                      }
-                      className="font-mono tabular-nums"
-                    />
-                  </div>
-                </div>
+              <KvRow label="Spread All-in (% a.a.)" htmlFor="spread-input">
+                <AccountingInput
+                  id="spread-input"
+                  mode="percent"
+                  min={0}
+                  max={100}
+                  value={value.spreadAnnualPct}
+                  onValueChange={(next) =>
+                    patch({
+                      spreadAnnualPct: Math.max(0, next),
+                    })
+                  }
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
+            </section>
 
-                {/* Fees (Upfront e Mensal) */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="upfront-fee-input" className="text-xs">
-                      Fee Upfront ({value.currency})
-                    </Label>
-                    <Input
-                      id="upfront-fee-input"
-                      type="number"
-                      min={0}
-                      step="1000"
-                      value={value.upfrontFee}
-                      onChange={(e) =>
-                        patch({
-                          upfrontFee: Math.max(
-                            0,
-                            parseNumericInput(e.target.value, 0)
-                          ),
-                        })
-                      }
-                      className="font-mono tabular-nums"
-                    />
-                  </div>
+            {/* SEÇÃO 3: FLUXO */}
+            <section className="space-y-0.5" aria-label="Fluxo">
+              <SectionHeader title="Fluxo" />
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="monthly-fee-input" className="text-xs">
-                      Fee Mensal ({value.currency})
-                    </Label>
-                    <Input
-                      id="monthly-fee-input"
-                      type="number"
-                      min={0}
-                      step="500"
-                      value={value.monthlyFee}
-                      onChange={(e) =>
-                        patch({
-                          monthlyFee: Math.max(
-                            0,
-                            parseNumericInput(e.target.value, 0)
-                          ),
-                        })
-                      }
-                      className="font-mono tabular-nums"
-                    />
-                  </div>
-                </div>
+              <KvRow
+                label="Prazo Total (meses)"
+                htmlFor="term-input"
+                rangeHint="1–180m"
+              >
+                <AccountingInput
+                  id="term-input"
+                  mode="integer"
+                  min={1}
+                  max={180}
+                  value={value.termMonths}
+                  onValueChange={handleTermChange}
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
 
-                <Separator />
+              <KvRow
+                label="Carência (meses)"
+                htmlFor="grace-input"
+                rangeHint={`0–${maxGrace}m`}
+              >
+                <AccountingInput
+                  id="grace-input"
+                  mode="integer"
+                  min={0}
+                  max={maxGrace}
+                  disabled={maxGrace === 0}
+                  value={clampedGrace}
+                  onValueChange={handleGraceChange}
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
 
-                {/* Enquadramento Regulatório: Large Corporate & Elegível Pymes */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/20 px-3 py-2.5">
-                    <div className="space-y-0.5">
-                      <Label
-                        htmlFor="large-corp-switch"
-                        className="text-xs font-medium"
+              <KvRow label="Amortização" htmlFor="amortization-select">
+                <Select
+                  value={value.amortization}
+                  onValueChange={(next) => {
+                    if (next)
+                      patch({ amortization: next as AmortizationSystem });
+                  }}
+                >
+                  <SelectTrigger
+                    id="amortization-select"
+                    className={EDITABLE_SELECT_CLS}
+                  >
+                    <SelectValue>{value.amortization}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AMORTIZATION_OPTIONS.map((opt) => (
+                      <SelectItem key={opt} value={opt} className="text-xs">
+                        {opt}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </KvRow>
+
+              <KvRow label="Frequência de Juros" htmlFor="interest-freq-select">
+                <Select
+                  value={value.interestFrequency}
+                  onValueChange={(next) => {
+                    if (next)
+                      patch({
+                        interestFrequency: next as InterestFrequency,
+                      });
+                  }}
+                >
+                  <SelectTrigger
+                    id="interest-freq-select"
+                    className={EDITABLE_SELECT_CLS}
+                  >
+                    <SelectValue>{value.interestFrequency}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {INTEREST_FREQUENCY_OPTIONS.map((opt) => (
+                      <SelectItem key={opt} value={opt} className="text-xs">
+                        {opt}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </KvRow>
+
+              {/* Editor Irregular (condicional) */}
+              {value.amortization === "Irregular" && (
+                <div className="mt-2 space-y-2 rounded-md border border-dashed p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium">
+                      Alocação Irregular
+                    </span>
+                    {irregularBalanced ? (
+                      <Badge
+                        variant="outline"
+                        className="h-4 border-emerald-500/40 bg-emerald-500/10 px-1.5 text-[10px] tabular-nums text-emerald-600 dark:text-emerald-400"
                       >
-                        Large Corporate (&gt; 500M EUR)
-                      </Label>
-                      <p className="text-[11px] text-muted-foreground">
-                        Aplica LGD F-IRB 40% e zera CCF revolving
-                      </p>
-                    </div>
-                    <Switch
-                      id="large-corp-switch"
-                      checked={value.isLargeCorporate}
-                      onCheckedChange={(checked) =>
-                        patch({ isLargeCorporate: checked })
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-2.5 rounded-lg border bg-muted/20 px-3 py-2.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <Label
-                            htmlFor="sme-switch"
-                            className="text-xs font-medium"
-                          >
-                            Elegível Pymes (SME)
-                          </Label>
-                          {value.applySmeFactor && (
-                            <Badge
-                              variant="outline"
-                              className="border-emerald-500/40 bg-emerald-500/10 font-mono text-[10px] tabular-nums text-emerald-600 dark:text-emerald-400"
-                            >
-                              Fator {formatPercent(smeFactorPreview, 2)}
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-muted-foreground">
-                          Fator redutor de RWA (≤ 2,5MM BRL: 76,19% | &gt; 2,5MM: 85,00%)
-                        </p>
-                      </div>
-                      <Switch
-                        id="sme-switch"
-                        checked={value.applySmeFactor}
-                        onCheckedChange={(checked) =>
-                          patch({ applySmeFactor: checked })
-                        }
-                      />
-                    </div>
-
-                    {value.applySmeFactor && (
-                      <div className="grid grid-cols-2 gap-2.5 pt-1">
-                        <div className="space-y-1">
-                          <Label
-                            htmlFor="turnover-brl-input"
-                            className="text-[11px] text-muted-foreground"
-                          >
-                            Faturamento (BRL)
-                          </Label>
-                          <Input
-                            id="turnover-brl-input"
-                            type="number"
-                            min={0}
-                            step="100000"
-                            value={value.turnoverBrl}
-                            onChange={(e) =>
-                              patch({
-                                turnoverBrl: Math.max(
-                                  0,
-                                  parseNumericInput(e.target.value, 0)
-                                ),
-                              })
-                            }
-                            className="h-7 font-mono text-xs tabular-nums"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <Label
-                            htmlFor="turnover-eur-input"
-                            className="text-[11px] text-muted-foreground"
-                          >
-                            Faturamento (MM EUR)
-                          </Label>
-                          <Input
-                            id="turnover-eur-input"
-                            type="number"
-                            min={0}
-                            step="1"
-                            value={value.turnoverEur}
-                            onChange={(e) =>
-                              patch({
-                                turnoverEur: Math.max(
-                                  0,
-                                  parseNumericInput(e.target.value, 0)
-                                ),
-                              })
-                            }
-                            className="h-7 font-mono text-xs tabular-nums"
-                          />
-                        </div>
-                      </div>
+                        {irregularEntries.length} parcelas · 100%
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="h-4 border-amber-500/40 bg-amber-500/10 px-1.5 text-[10px] tabular-nums text-amber-600 dark:text-amber-400"
+                      >
+                        Fallback M{value.termMonths}
+                      </Badge>
                     )}
                   </div>
-                </div>
-              </TabsContent>
 
-              {/* ─────────────────────────────────────────────────────────────── */}
-              {/* ABA 2: FLUXO                                                    */}
-              {/* ─────────────────────────────────────────────────────────────── */}
-              <TabsContent value="fluxo" className="mt-0 space-y-4">
-                {/* Prazo (Slider + Input) */}
-                <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="term-input" className="text-xs font-medium">
-                      Prazo Total (meses)
-                    </Label>
-                    <div className="flex items-center gap-1.5">
-                      <Input
-                        id="term-input"
-                        type="number"
-                        min={1}
-                        max={180}
-                        step={1}
-                        value={value.termMonths}
-                        onChange={(e) =>
-                          handleTermChange(
-                            parseNumericInput(e.target.value, value.termMonths)
-                          )
-                        }
-                        className="h-7 w-20 text-right font-mono text-xs tabular-nums"
-                      />
-                      <span className="text-xs text-muted-foreground">m</span>
-                    </div>
-                  </div>
-                  <Slider
-                    min={1}
-                    max={180}
-                    step={1}
-                    value={[value.termMonths]}
-                    onValueChange={(next) => {
-                      const v = Array.isArray(next) ? next[0] : next;
-                      if (typeof v === "number") handleTermChange(v);
-                    }}
+                  <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                    Alocado:{" "}
+                    {formatAccountingCurrency(
+                      irregularBalanced ? irregularSum : value.principal,
+                      value.currency
+                    )}{" "}
+                    / {formatAccountingCurrency(value.principal, value.currency)}
+                  </p>
+
+                  <IrregularAmortizationDialog
+                    principal={value.principal}
+                    termMonths={value.termMonths}
+                    currency={value.currency}
+                    customAmortizations={value.customAmortizations}
+                    onSave={(nextMap) =>
+                      patch({ customAmortizations: nextMap })
+                    }
                   />
-                  <div className="flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
-                    <span>1m</span>
-                    <span>36m (3a)</span>
-                    <span>60m (5a)</span>
-                    <span>120m (10a)</span>
-                    <span>180m</span>
-                  </div>
                 </div>
+              )}
+            </section>
+          </CardContent>
+        </Card>
 
-                {/* Carência (Slider + Input) */}
-                <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="grace-input" className="text-xs font-medium">
-                      Carência de Principal (meses)
-                    </Label>
-                    <div className="flex items-center gap-1.5">
-                      <Input
-                        id="grace-input"
-                        type="number"
-                        min={0}
-                        max={maxGrace}
-                        step={1}
-                        disabled={maxGrace === 0}
-                        value={clampedGrace}
-                        onChange={(e) =>
-                          handleGraceChange(
-                            parseNumericInput(e.target.value, 0)
-                          )
-                        }
-                        className="h-7 w-20 text-right font-mono text-xs tabular-nums"
-                      />
-                      <span className="text-xs text-muted-foreground">m</span>
-                    </div>
-                  </div>
-                  <Slider
-                    min={0}
-                    max={maxGrace > 0 ? maxGrace : 1}
-                    step={1}
-                    disabled={maxGrace === 0}
-                    value={[clampedGrace]}
-                    onValueChange={(next) => {
-                      const v = Array.isArray(next) ? next[0] : next;
-                      if (typeof v === "number") handleGraceChange(v);
-                    }}
-                  />
-                  <div className="flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
-                    <span>0m</span>
-                    <span>Máx. {maxGrace}m</span>
-                  </div>
-                </div>
-
-                {/* Sistema de Amortização & Frequência de Juros */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="amortization-select" className="text-xs">
-                      Sistema de Amortização
-                    </Label>
-                    <Select
-                      value={value.amortization}
-                      onValueChange={(next) => {
-                        if (next)
-                          patch({ amortization: next as AmortizationSystem });
-                      }}
-                    >
-                      <SelectTrigger
-                        id="amortization-select"
-                        size="sm"
-                        className="w-full"
-                      >
-                        <SelectValue>{value.amortization}</SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {AMORTIZATION_OPTIONS.map((opt) => (
-                          <SelectItem key={opt} value={opt}>
-                            {opt}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="interest-freq-select" className="text-xs">
-                      Frequência de Juros
-                    </Label>
-                    <Select
-                      value={value.interestFrequency}
-                      onValueChange={(next) => {
-                        if (next)
-                          patch({
-                            interestFrequency: next as InterestFrequency,
-                          });
-                      }}
-                    >
-                      <SelectTrigger
-                        id="interest-freq-select"
-                        size="sm"
-                        className="w-full"
-                      >
-                        <SelectValue>{value.interestFrequency}</SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {INTEREST_FREQUENCY_OPTIONS.map((opt) => (
-                          <SelectItem key={opt} value={opt}>
-                            {opt}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {/* Editor Irregular */}
-                {value.amortization === "Irregular" && (
-                  <div className="space-y-2.5 rounded-lg border border-dashed p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium">
-                        Alocação Irregular
-                      </span>
-                      {irregularBalanced ? (
-                        <Badge
-                          variant="outline"
-                          className="border-emerald-500/40 bg-emerald-500/10 text-[10px] text-emerald-600 dark:text-emerald-400"
-                        >
-                          {irregularEntries.length} parcelas · 100%
-                        </Badge>
-                      ) : (
-                        <Badge
-                          variant="outline"
-                          className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400"
-                        >
-                          Fallback M{value.termMonths}
-                        </Badge>
-                      )}
-                    </div>
-
-                    <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                      Alocado:{" "}
-                      {formatCurrency(
-                        irregularBalanced ? irregularSum : value.principal,
-                        value.currency
-                      )}{" "}
-                      / {formatCurrency(value.principal, value.currency)}
-                    </p>
-
-                    <IrregularAmortizationDialog
-                      principal={value.principal}
-                      termMonths={value.termMonths}
-                      currency={value.currency}
-                      customAmortizations={value.customAmortizations}
-                      onSave={(nextMap) =>
-                        patch({ customAmortizations: nextMap })
+        {/* ═══════════════════════════════════════════════════════════════ */}
+        {/* COLUNA DIREITA: GARANTIAS → RECEITA LIVRE DE RISCO → SA-CCR     */}
+        {/* ═══════════════════════════════════════════════════════════════ */}
+        <Card className="gap-0 py-0">
+          <CardContent className="space-y-5 p-4">
+            {/* SEÇÃO 4: GARANTIAS */}
+            <section className="space-y-3" aria-label="Garantias">
+              <SectionHeader
+                icon={<Shield className="size-3.5 text-primary" />}
+                title="Garantias"
+                badge={
+                  <div className="flex items-center gap-1.5">
+                    <Badge
+                      variant={
+                        totalActiveGuarantees > 0 ? "secondary" : "outline"
                       }
-                    />
-                  </div>
-                )}
-              </TabsContent>
-
-              {/* ─────────────────────────────────────────────────────────────── */}
-              {/* ABA 3: GARANTIAS & DERIVATIVOS                                  */}
-              {/* ─────────────────────────────────────────────────────────────── */}
-              <TabsContent value="garantias" className="mt-0 space-y-4">
-                {/* Garantias Financeiras (3 slots em Accordion) */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold">
-                      <Layers className="size-3.5 text-primary" />
-                      Garantias Financeiras (até 3)
-                    </div>
+                      className="h-4 px-1.5 font-mono text-[10px] tabular-nums"
+                    >
+                      {guaranteesSummaryLabel}
+                    </Badge>
                     {hasFxMismatch && (
                       <Badge
                         variant="outline"
-                        className="border-amber-500/50 bg-amber-500/15 text-[10px] font-semibold text-amber-600 dark:text-amber-300"
+                        className="h-4 gap-0.5 border-amber-500/50 bg-amber-500/15 px-1 font-mono text-[10px] tabular-nums text-amber-700 dark:text-amber-300"
                       >
-                        <AlertTriangle className="size-3" />
+                        <AlertTriangle className="size-2.5" />
                         {MISMATCH_HAIRCUT_LABEL}
                       </Badge>
                     )}
                   </div>
+                }
+              />
 
-                  <Accordion
-                    multiple
-                    defaultValue={["guarantee-0"]}
-                    className="rounded-lg border px-3"
-                  >
-                    {value.financialGuarantees.map((slot, idx) => {
-                      const slotIndex = idx as 0 | 1 | 2;
-                      const slotFxMismatch =
-                        slot.enabled && slot.currency !== value.currency;
-                      const selectedOption = FINANCIAL_GUARANTEE_OPTIONS.find(
-                        (opt) => opt.name === slot.name
-                      );
-
-                      return (
-                        <AccordionItem
-                          key={slotIndex}
-                          value={`guarantee-${slotIndex}`}
-                        >
-                          <AccordionTrigger className="py-2 text-xs hover:no-underline">
-                            <div className="flex flex-wrap items-center gap-1.5 pr-2">
-                              <span className="font-medium">
-                                Garantia #{slotIndex + 1}
-                              </span>
-                              {slot.enabled ? (
-                                <Badge
-                                  variant="secondary"
-                                  className="h-4 px-1.5 font-mono text-[10px] tabular-nums"
-                                >
-                                  {slot.currency}{" "}
-                                  {slot.value.toLocaleString("pt-BR", {
-                                    maximumFractionDigits: 0,
-                                  })}
-                                </Badge>
-                              ) : (
-                                <span className="text-[11px] font-normal text-muted-foreground">
-                                  Inativa
-                                </span>
-                              )}
-                              {slotFxMismatch && (
-                                <Badge
-                                  variant="outline"
-                                  className="h-4 border-amber-500/50 bg-amber-500/15 px-1.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300"
-                                >
-                                  {MISMATCH_HAIRCUT_LABEL}
-                                </Badge>
-                              )}
-                            </div>
-                          </AccordionTrigger>
-
-                          <AccordionContent className="space-y-3 pb-3">
-                            <div className="flex items-center justify-between">
-                              <Label
-                                htmlFor={`fg-enable-${slotIndex}`}
-                                className="text-xs"
-                              >
-                                Habilitar Garantia #{slotIndex + 1}
-                              </Label>
-                              <Switch
-                                id={`fg-enable-${slotIndex}`}
-                                checked={slot.enabled}
-                                onCheckedChange={(checked) =>
-                                  updateGuaranteeSlot(slotIndex, {
-                                    enabled: checked,
-                                  })
-                                }
-                              />
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <div className="flex items-center justify-between">
-                                <Label
-                                  htmlFor={`fg-type-${slotIndex}`}
-                                  className="text-xs"
-                                >
-                                  Tipo de Garantia
-                                </Label>
-                                {selectedOption && (
-                                  <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                                    Haircut base{" "}
-                                    {formatPercent(selectedOption.haircut, 1)}
-                                  </span>
-                                )}
-                              </div>
-                              <Select
-                                disabled={!slot.enabled}
-                                value={slot.name}
-                                onValueChange={(next) => {
-                                  if (next)
-                                    updateGuaranteeSlot(slotIndex, {
-                                      name: next,
-                                    });
-                                }}
-                              >
-                                <SelectTrigger
-                                  id={`fg-type-${slotIndex}`}
-                                  size="sm"
-                                  className="w-full"
-                                >
-                                  <SelectValue>{slot.name}</SelectValue>
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {FINANCIAL_GUARANTEE_OPTIONS.map((opt) => (
-                                    <SelectItem key={opt.name} value={opt.name}>
-                                      <span className="flex w-full items-center justify-between gap-2">
-                                        <span>{opt.name}</span>
-                                        <span className="font-mono text-[10px] text-muted-foreground">
-                                          HC {formatPercent(opt.haircut, 0)}
-                                        </span>
-                                      </span>
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-2">
-                              <div className="col-span-2 space-y-1.5">
-                                <Label
-                                  htmlFor={`fg-val-${slotIndex}`}
-                                  className="text-xs"
-                                >
-                                  Valor Nominal
-                                </Label>
-                                <Input
-                                  id={`fg-val-${slotIndex}`}
-                                  type="number"
-                                  min={0}
-                                  step="50000"
-                                  disabled={!slot.enabled}
-                                  value={slot.value}
-                                  onChange={(e) =>
-                                    updateGuaranteeSlot(slotIndex, {
-                                      value: Math.max(
-                                        0,
-                                        parseNumericInput(e.target.value, 0)
-                                      ),
-                                    })
-                                  }
-                                  className="h-7 font-mono text-xs tabular-nums"
-                                />
-                              </div>
-
-                              <div className="space-y-1.5">
-                                <Label
-                                  htmlFor={`fg-cur-${slotIndex}`}
-                                  className="text-xs"
-                                >
-                                  Moeda
-                                </Label>
-                                <Select
-                                  disabled={!slot.enabled}
-                                  value={slot.currency}
-                                  onValueChange={(next) => {
-                                    if (next)
-                                      updateGuaranteeSlot(slotIndex, {
-                                        currency: next,
-                                      });
-                                  }}
-                                >
-                                  <SelectTrigger
-                                    id={`fg-cur-${slotIndex}`}
-                                    size="sm"
-                                    className="w-full font-mono"
-                                  >
-                                    <SelectValue>{slot.currency}</SelectValue>
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {CURRENCY_OPTIONS.map((cur) => (
-                                      <SelectItem
-                                        key={cur}
-                                        value={cur}
-                                        className="font-mono"
-                                      >
-                                        {cur}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-
-                            {slotFxMismatch && (
-                              <div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
-                                <span>
-                                  Descasamento {slot.currency} vs.{" "}
-                                  {value.currency}
-                                </span>
-                                <Badge
-                                  variant="outline"
-                                  className="border-amber-500/50 bg-amber-500/15 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-200"
-                                >
-                                  {MISMATCH_HAIRCUT_LABEL}
-                                </Badge>
-                              </div>
-                            )}
-                          </AccordionContent>
-                        </AccordionItem>
-                      );
-                    })}
-                  </Accordion>
+              {/* Garantias Financeiras 1-3 */}
+              <div className="space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Financeiras (1–3)
                 </div>
 
-                <Separator />
+                {value.financialGuarantees.map((slot, idx) => {
+                  const slotIndex = idx as 0 | 1 | 2;
+                  const detail = financialGuaranteeDetails[slotIndex];
 
-                {/* Garantia Pessoal (Aval / Fiança) */}
-                <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="space-y-0.5">
-                      <Label
-                        htmlFor="personal-guarantee-switch"
-                        className="text-xs font-semibold"
-                      >
-                        Garantia Pessoal (Aval / Fiança)
-                      </Label>
-                      <p className="text-[11px] text-muted-foreground">
-                        Substituição de PD por tranches quando PD garantidor &lt;
-                        tomador
-                      </p>
+                  return (
+                    <div
+                      key={slotIndex}
+                      className="rounded-md border border-border/50 bg-muted/20 px-3 py-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <Label
+                            htmlFor={`fg-enable-${slotIndex}`}
+                            className="text-xs font-medium"
+                          >
+                            Financeira #{slotIndex + 1}
+                          </Label>
+                          {slot.enabled && slot.value > 0 && (
+                            <Badge
+                              variant="secondary"
+                              className="h-4 px-1.5 font-mono text-[10px] tabular-nums"
+                            >
+                              {formatAccountingCurrency(
+                                slot.value,
+                                slot.currency
+                              )}
+                            </Badge>
+                          )}
+                          {detail.fxMismatch && (
+                            <Badge
+                              variant="outline"
+                              className="h-4 gap-0.5 border-amber-500/50 bg-amber-500/15 px-1 font-mono text-[10px] tabular-nums text-amber-700 dark:text-amber-300"
+                            >
+                              <AlertTriangle className="size-2.5" />
+                              {MISMATCH_HAIRCUT_LABEL}
+                            </Badge>
+                          )}
+                        </div>
+
+                        <Switch
+                          id={`fg-enable-${slotIndex}`}
+                          checked={slot.enabled}
+                          onCheckedChange={(checked) =>
+                            updateGuaranteeSlot(slotIndex, {
+                              enabled: checked,
+                            })
+                          }
+                        />
+                      </div>
+
+                      {slot.enabled && (
+                        <div className="mt-2 space-y-0.5">
+                          <KvRow label="Tipo" htmlFor={`fg-type-${slotIndex}`}>
+                            <Select
+                              value={slot.name}
+                              onValueChange={(next) => {
+                                if (next)
+                                  updateGuaranteeSlot(slotIndex, {
+                                    name: next,
+                                  });
+                              }}
+                            >
+                              <SelectTrigger
+                                id={`fg-type-${slotIndex}`}
+                                className={EDITABLE_SELECT_CLS}
+                              >
+                                <SelectValue className="truncate">
+                                  {slot.name}
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                {FINANCIAL_GUARANTEE_OPTIONS.map((opt) => (
+                                  <SelectItem
+                                    key={opt.name}
+                                    value={opt.name}
+                                    className="text-xs"
+                                  >
+                                    <span className="flex w-full items-center justify-between gap-2">
+                                      <span>{opt.name}</span>
+                                      <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                                        HC {formatPercent(opt.haircut, 0)}
+                                      </span>
+                                    </span>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </KvRow>
+
+                          <KvRow
+                            label="Valor Nominal"
+                            htmlFor={`fg-val-${slotIndex}`}
+                          >
+                            <AccountingInput
+                              id={`fg-val-${slotIndex}`}
+                              mode="currency"
+                              currency={slot.currency}
+                              min={0}
+                              value={slot.value}
+                              onValueChange={(next) =>
+                                updateGuaranteeSlot(slotIndex, {
+                                  value: Math.max(0, next),
+                                })
+                              }
+                              className={EDITABLE_INPUT_CLS}
+                            />
+                          </KvRow>
+
+                          <KvRow label="Moeda" htmlFor={`fg-cur-${slotIndex}`}>
+                            <Select
+                              value={slot.currency}
+                              onValueChange={(next) => {
+                                if (next)
+                                  updateGuaranteeSlot(slotIndex, {
+                                    currency: next,
+                                  });
+                              }}
+                            >
+                              <SelectTrigger
+                                id={`fg-cur-${slotIndex}`}
+                                className={`${EDITABLE_SELECT_CLS} font-mono`}
+                              >
+                                <SelectValue>{slot.currency}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                {CURRENCY_OPTIONS.map((cur) => (
+                                  <SelectItem
+                                    key={cur}
+                                    value={cur}
+                                    className="font-mono text-xs"
+                                  >
+                                    {cur}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </KvRow>
+
+                          {/* Linhas read-only internas */}
+                          <KvRow
+                            label="Haircut capital"
+                            hint={
+                              detail.fxMismatch
+                                ? `Base ${formatPercent(
+                                    detail.baseHaircut,
+                                    2
+                                  )} + ${MISMATCH_HAIRCUT_LABEL} (descasamento ${
+                                    slot.currency
+                                  } vs. ${value.currency})`
+                                : "Haircut regulatório base"
+                            }
+                          >
+                            <span className={DERIVED_VALUE_CLS}>
+                              {formatPercent(detail.totalHaircut, 2)}
+                            </span>
+                          </KvRow>
+
+                          <KvRow label="Valor da Mitigação">
+                            <span className={DERIVED_VALUE_CLS}>
+                              {formatAccountingCurrency(
+                                detail.mitigationValue,
+                                slot.currency
+                              )}
+                            </span>
+                          </KvRow>
+                        </div>
+                      )}
                     </div>
-                    <Switch
-                      id="personal-guarantee-switch"
-                      checked={value.personalGuarantee.enabled}
-                      onCheckedChange={(checked) =>
-                        patch({
-                          personalGuarantee: {
-                            ...value.personalGuarantee,
-                            enabled: checked,
-                          },
-                        })
-                      }
-                    />
-                  </div>
+                  );
+                })}
+              </div>
 
-                  {value.personalGuarantee.enabled && (
-                    <div className="grid grid-cols-2 gap-2.5 pt-1">
-                      <div className="space-y-1.5">
-                        <Label
-                          htmlFor="pg-value-input"
-                          className="text-[11px] text-muted-foreground"
-                        >
-                          Valor Garantido ({value.currency})
-                        </Label>
-                        <Input
-                          id="pg-value-input"
-                          type="number"
-                          min={0}
-                          step="100000"
-                          value={value.personalGuarantee.guaranteedValue}
-                          onChange={(e) =>
+              <Separator />
+
+              {/* Garantia Pessoal (Aval / Fiança) */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label
+                    htmlFor="personal-guarantee-switch"
+                    className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    Pessoal (Aval / Fiança)
+                  </Label>
+                  <Switch
+                    id="personal-guarantee-switch"
+                    checked={value.personalGuarantee.enabled}
+                    onCheckedChange={(checked) =>
+                      patch({
+                        personalGuarantee: {
+                          ...value.personalGuarantee,
+                          enabled: checked,
+                        },
+                      })
+                    }
+                  />
+                </div>
+
+                {value.personalGuarantee.enabled && (
+                  <div className="space-y-0.5">
+                    <KvRow
+                      label={`Valor Garantido (${value.currency})`}
+                      htmlFor="pg-value-input"
+                    >
+                      <AccountingInput
+                        id="pg-value-input"
+                        mode="currency"
+                        currency={value.currency}
+                        min={0}
+                        value={value.personalGuarantee.guaranteedValue}
+                        onValueChange={(next) =>
+                          patch({
+                            personalGuarantee: {
+                              ...value.personalGuarantee,
+                              guaranteedValue: Math.max(0, next),
+                            },
+                          })
+                        }
+                        className={EDITABLE_INPUT_CLS}
+                      />
+                    </KvRow>
+
+                    <KvRow label="Rating Garantidor" htmlFor="pg-rating-select">
+                      <Select
+                        value={value.personalGuarantee.guarantorRating.toFixed(
+                          1
+                        )}
+                        onValueChange={(next) => {
+                          if (!next) return;
+                          const parsed = Number.parseFloat(next);
+                          if (Number.isFinite(parsed)) {
                             patch({
                               personalGuarantee: {
                                 ...value.personalGuarantee,
-                                guaranteedValue: Math.max(
-                                  0,
-                                  parseNumericInput(e.target.value, 0)
-                                ),
+                                guarantorRating: parsed,
                               },
-                            })
+                            });
                           }
-                          className="h-7 font-mono text-xs tabular-nums"
-                        />
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <Label
-                            htmlFor="pg-rating-select"
-                            className="text-[11px] text-muted-foreground"
-                          >
-                            Rating Garantidor
-                          </Label>
-                          <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                            PD {formatPercent(guarantorPd, 2)}
-                          </span>
-                        </div>
-                        <Select
-                          value={value.personalGuarantee.guarantorRating.toFixed(
-                            1
-                          )}
-                          onValueChange={(next) => {
-                            if (!next) return;
-                            const parsed = Number.parseFloat(next);
-                            if (Number.isFinite(parsed)) {
-                              patch({
-                                personalGuarantee: {
-                                  ...value.personalGuarantee,
-                                  guarantorRating: parsed,
-                                },
-                              });
-                            }
-                          }}
+                        }}
+                      >
+                        <SelectTrigger
+                          id="pg-rating-select"
+                          className={`${EDITABLE_SELECT_CLS} font-mono tabular-nums`}
                         >
-                          <SelectTrigger
-                            id="pg-rating-select"
-                            size="sm"
-                            className="w-full font-mono text-xs tabular-nums"
-                          >
-                            <SelectValue>
-                              {value.personalGuarantee.guarantorRating.toFixed(
-                                1
-                              )}{" "}
-                              · {formatPercent(guarantorPd, 2)}
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {RATING_OPTIONS.map((r) => {
-                              const key = r.toFixed(1);
-                              const pd = getRatingPd(r, value.segment);
-                              return (
-                                <SelectItem
-                                  key={key}
-                                  value={key}
-                                  className="font-mono text-xs tabular-nums"
-                                >
-                                  {key} — PD {formatPercent(pd, 2)}
-                                </SelectItem>
-                              );
-                            })}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  )}
+                          <SelectValue>
+                            {value.personalGuarantee.guarantorRating.toFixed(1)}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {RATING_OPTIONS.map((r) => {
+                            const key = r.toFixed(1);
+                            const pd = getRatingPd(r, value.segment);
+                            return (
+                              <SelectItem
+                                key={key}
+                                value={key}
+                                className="font-mono text-xs tabular-nums"
+                              >
+                                {key} — PD {formatPercent(pd, 2)}
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    </KvRow>
+
+                    <KvRow label="PD do Garantidor">
+                      <span className={DERIVED_VALUE_CLS}>
+                        {formatPercent(guarantorPd, 2)}
+                      </span>
+                    </KvRow>
+                  </div>
+                )}
+              </div>
+
+              <Separator />
+
+              {/* Garantia Não Financeira (Consulta Oracle) */}
+              <div className="space-y-0.5">
+                <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Não Financeira (Oracle)
                 </div>
 
-                <Separator />
-
-                {/* Derivativos SA-CCR */}
-                <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <Activity className="size-3.5 text-primary" />
-                        <Label
-                          htmlFor="derivative-switch"
-                          className="text-xs font-semibold"
+                <KvRow
+                  label="Tipo Não Financeira"
+                  htmlFor="non-fin-guarantee-select"
+                >
+                  <Select
+                    value={nonFinGuaranteeName}
+                    onValueChange={(next) => {
+                      if (next) setNonFinGuaranteeName(next);
+                    }}
+                  >
+                    <SelectTrigger
+                      id="non-fin-guarantee-select"
+                      className={EDITABLE_SELECT_CLS}
+                    >
+                      <SelectValue className="truncate">
+                        {nonFinGuaranteeName}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Nenhuma" className="text-xs">
+                        Nenhuma
+                      </SelectItem>
+                      {NON_FINANCIAL_GUARANTEES.map((g) => (
+                        <SelectItem
+                          key={g.name}
+                          value={g.name}
+                          className="text-xs"
                         >
-                          Derivativos SA-CCR
-                        </Label>
-                        {isDerivProduct && (
-                          <Badge
-                            variant="secondary"
-                            className="h-4 px-1.5 text-[10px]"
-                          >
-                            Automático
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-muted-foreground">
-                        EAD = 1,4 × (RC + Add-On supervisório)
-                      </p>
-                    </div>
-                    <Switch
-                      id="derivative-switch"
-                      checked={isDerivativeActive}
-                      disabled={isDerivProduct}
-                      onCheckedChange={(checked) =>
+                          {g.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </KvRow>
+
+                {selectedNonFinGuarantee && (
+                  <>
+                    <KvRow label="Haircut capital">
+                      <span className={DERIVED_VALUE_CLS}>
+                        {formatPercent(selectedNonFinGuarantee.haircut, 2)}
+                      </span>
+                    </KvRow>
+                    <KvRow label="Valor da Mitigação (Fator)">
+                      <span className={DERIVED_VALUE_CLS}>
+                        {formatPercent(selectedNonFinGuarantee.mitigation, 2)}
+                      </span>
+                    </KvRow>
+                    <KvRow label="LGD de Referência">
+                      <span className={DERIVED_VALUE_CLS}>
+                        {formatPercent(selectedNonFinGuarantee.lgd, 2)}
+                      </span>
+                    </KvRow>
+                  </>
+                )}
+              </div>
+            </section>
+
+            {/* SEÇÃO 5: RECEITA LIVRE DE RISCO & FEES */}
+            <section
+              className="space-y-0.5"
+              aria-label="Receita Livre de Risco"
+            >
+              <SectionHeader
+                icon={<Wallet className="size-3.5 text-primary" />}
+                title="Receita Livre de Risco"
+                badge={
+                  <Badge
+                    variant={totalFees > 0 ? "secondary" : "outline"}
+                    className="h-4 px-1.5 font-mono text-[10px] tabular-nums"
+                  >
+                    {totalFees > 0
+                      ? `Fees ${formatCompactCurrency(totalFees)}`
+                      : `Sem fees · RemK ${formatPercent(
+                          oracleData.constants.taxa_rem_recursos_livres_annual,
+                          2
+                        )}`}
+                  </Badge>
+                }
+              />
+
+              <KvRow
+                label={`Fee Upfront (${value.currency})`}
+                htmlFor="upfront-fee-input"
+              >
+                <AccountingInput
+                  id="upfront-fee-input"
+                  mode="currency"
+                  currency={value.currency}
+                  min={0}
+                  allowEmpty
+                  placeholder="Sem fee"
+                  value={value.upfrontFee > 0 ? value.upfrontFee : null}
+                  onValueChange={(next) =>
+                    patch({ upfrontFee: next !== null ? Math.max(0, next) : 0 })
+                  }
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
+
+              <KvRow
+                label={`Fee Mensal (${value.currency})`}
+                htmlFor="monthly-fee-input"
+              >
+                <AccountingInput
+                  id="monthly-fee-input"
+                  mode="currency"
+                  currency={value.currency}
+                  min={0}
+                  allowEmpty
+                  placeholder="Sem fee"
+                  value={value.monthlyFee > 0 ? value.monthlyFee : null}
+                  onValueChange={(next) =>
+                    patch({ monthlyFee: next !== null ? Math.max(0, next) : 0 })
+                  }
+                  className={EDITABLE_INPUT_CLS}
+                />
+              </KvRow>
+
+              <KvRow label="Taxa Livre de Risco (RemK)">
+                <span className={DERIVED_VALUE_CLS}>
+                  {formatPercent(
+                    oracleData.constants.taxa_rem_recursos_livres_annual,
+                    2
+                  )}{" "}
+                  a.a.
+                </span>
+              </KvRow>
+
+              <KvRow label="Total Fees no Prazo">
+                <span className={DERIVED_VALUE_CLS}>
+                  {formatAccountingCurrency(totalFees, value.currency)}
+                </span>
+              </KvRow>
+            </section>
+
+            {/* SEÇÃO CONDICIONAL: DERIVATIVOS (SA-CCR) */}
+            {isDerivProduct && (
+              <section
+                className="space-y-0.5"
+                aria-label="Derivativos SA-CCR"
+              >
+                <SectionHeader
+                  icon={<Activity className="size-3.5 text-primary" />}
+                  title="Derivativos (SA-CCR)"
+                  badge={
+                    <Badge
+                      variant="secondary"
+                      className="h-4 gap-1 px-1.5 font-mono text-[10px] tabular-nums"
+                    >
+                      SF{" "}
+                      {formatPercent(
+                        getSaccrFactor(value.derivative.assetClass),
+                        2
+                      )}
+                    </Badge>
+                  }
+                />
+
+                <KvRow label="Classe de Risco" htmlFor="deriv-asset-select">
+                  <Select
+                    value={value.derivative.assetClass}
+                    onValueChange={(next) => {
+                      if (next)
                         patch({
                           derivative: {
                             ...value.derivative,
-                            enabled: checked,
+                            assetClass: next as DerivativeAssetClass,
                           },
-                        })
+                        });
+                    }}
+                  >
+                    <SelectTrigger
+                      id="deriv-asset-select"
+                      className={EDITABLE_SELECT_CLS}
+                    >
+                      <SelectValue>{value.derivative.assetClass}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DERIVATIVE_ASSET_CLASSES.map((cls) => (
+                        <SelectItem key={cls} value={cls} className="text-xs">
+                          <span className="flex w-full items-center justify-between gap-2">
+                            <span>{cls}</span>
+                            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                              SF {formatPercent(getSaccrFactor(cls), 2)}
+                            </span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </KvRow>
+
+                <KvRow label="REC / EPE (Tipo RC)" htmlFor="rc-type-select">
+                  <Select
+                    value={value.derivative.derivativeType}
+                    onValueChange={(next) => {
+                      if (
+                        next === "REC" ||
+                        next === "FULL" ||
+                        next === "ZERO"
+                      ) {
+                        patch({
+                          derivative: {
+                            ...value.derivative,
+                            derivativeType: next,
+                          },
+                        });
                       }
-                    />
-                  </div>
+                    }}
+                  >
+                    <SelectTrigger
+                      id="rc-type-select"
+                      className={EDITABLE_SELECT_CLS}
+                    >
+                      <SelectValue>
+                        {RC_TYPE_LABELS[value.derivative.derivativeType]}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="REC" className="text-xs">
+                        {RC_TYPE_LABELS.REC}
+                      </SelectItem>
+                      <SelectItem value="FULL" className="text-xs">
+                        {RC_TYPE_LABELS.FULL}
+                      </SelectItem>
+                      <SelectItem value="ZERO" className="text-xs">
+                        {RC_TYPE_LABELS.ZERO}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </KvRow>
 
-                  {isDerivativeActive && (
-                    <div className="space-y-3 pt-1">
-                      <div className="space-y-1.5">
-                        <Label
-                          htmlFor="deriv-asset-select"
-                          className="text-xs"
-                        >
-                          Classe de Ativo (SF Regulatório)
-                        </Label>
-                        <Select
-                          value={value.derivative.assetClass}
-                          onValueChange={(next) => {
-                            if (next)
-                              patch({
-                                derivative: {
-                                  ...value.derivative,
-                                  assetClass: next as DerivativeAssetClass,
-                                },
-                              });
-                          }}
-                        >
-                          <SelectTrigger
-                            id="deriv-asset-select"
-                            size="sm"
-                            className="w-full"
-                          >
-                            <SelectValue>
-                              {value.derivative.assetClass} — SF{" "}
-                              {formatPercent(
-                                getSaccrFactor(value.derivative.assetClass),
-                                2
-                              )}
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {DERIVATIVE_ASSET_CLASSES.map((cls) => (
-                              <SelectItem key={cls} value={cls}>
-                                <span className="flex w-full items-center justify-between gap-2">
-                                  <span>{cls}</span>
-                                  <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                                    SF {formatPercent(getSaccrFactor(cls), 2)}
-                                  </span>
-                                </span>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                <KvRow
+                  label="Derivativo Puro"
+                  htmlFor="pure-deriv-switch"
+                  hint="Zera a parcela de RWA Operacional na simulação"
+                >
+                  <Switch
+                    id="pure-deriv-switch"
+                    checked={
+                      isPureDerivProduct || value.derivative.isPureDerivative
+                    }
+                    disabled={isPureDerivProduct}
+                    onCheckedChange={(checked) =>
+                      patch({
+                        derivative: {
+                          ...value.derivative,
+                          isPureDerivative: checked,
+                        },
+                      })
+                    }
+                  />
+                </KvRow>
 
-                      <div className="flex items-center justify-between gap-2 rounded-md border bg-background/60 px-2.5 py-2">
-                        <div className="space-y-0.5">
-                          <Label
-                            htmlFor="pure-deriv-switch"
-                            className="text-xs"
-                          >
-                            Derivativo Puro (zera RWA Op.)
-                          </Label>
-                          <p className="text-[10px] text-muted-foreground">
-                            Isenta a parcela de RWA Operacional na simulação
-                          </p>
-                        </div>
-                        <Switch
-                          id="pure-deriv-switch"
-                          checked={
-                            isPureDerivProduct ||
-                            value.derivative.isPureDerivative
-                          }
-                          disabled={isPureDerivProduct}
-                          onCheckedChange={(checked) =>
-                            patch({
-                              derivative: {
-                                ...value.derivative,
-                                isPureDerivative: checked,
-                              },
-                            })
-                          }
-                        />
-                      </div>
+                <KvRow label="MtM / RC (opcional)" htmlFor="rc-override-input">
+                  <AccountingInput
+                    id="rc-override-input"
+                    mode="currency"
+                    currency={value.currency}
+                    min={0}
+                    allowEmpty
+                    placeholder="Automático"
+                    value={parseOptionalOverride(
+                      value.derivative.replacementCostOverride
+                    )}
+                    onValueChange={(next) =>
+                      patch({
+                        derivative: {
+                          ...value.derivative,
+                          replacementCostOverride:
+                            next === null ? "" : String(next),
+                        },
+                      })
+                    }
+                    className={EDITABLE_INPUT_CLS}
+                  />
+                </KvRow>
 
-                      <div className="space-y-1.5">
-                        <Label htmlFor="rc-type-select" className="text-xs">
-                          Tipo de Replacement Cost (RC)
-                        </Label>
-                        <Select
-                          value={value.derivative.derivativeType}
-                          onValueChange={(next) => {
-                            if (
-                              next === "REC" ||
-                              next === "FULL" ||
-                              next === "ZERO"
-                            ) {
-                              patch({
-                                derivative: {
-                                  ...value.derivative,
-                                  derivativeType: next,
-                                },
-                              });
-                            }
-                          }}
-                        >
-                          <SelectTrigger
-                            id="rc-type-select"
-                            size="sm"
-                            className="w-full"
-                          >
-                            <SelectValue>
-                              {RC_TYPE_LABELS[value.derivative.derivativeType]}
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="REC">
-                              {RC_TYPE_LABELS.REC}
-                            </SelectItem>
-                            <SelectItem value="FULL">
-                              {RC_TYPE_LABELS.FULL}
-                            </SelectItem>
-                            <SelectItem value="ZERO">
-                              {RC_TYPE_LABELS.ZERO}
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                <KvRow
+                  label="Notional (opcional)"
+                  htmlFor="notional-override-input"
+                >
+                  <AccountingInput
+                    id="notional-override-input"
+                    mode="currency"
+                    currency={value.currency}
+                    min={0}
+                    allowEmpty
+                    placeholder="Saldo"
+                    value={parseOptionalOverride(
+                      value.derivative.notionalOverride
+                    )}
+                    onValueChange={(next) =>
+                      patch({
+                        derivative: {
+                          ...value.derivative,
+                          notionalOverride: next === null ? "" : String(next),
+                        },
+                      })
+                    }
+                    className={EDITABLE_INPUT_CLS}
+                  />
+                </KvRow>
 
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <div className="space-y-1">
-                          <Label
-                            htmlFor="rc-override-input"
-                            className="text-[11px] text-muted-foreground"
-                          >
-                            RC / MtM (opcional)
-                          </Label>
-                          <Input
-                            id="rc-override-input"
-                            type="number"
-                            min={0}
-                            step="10000"
-                            placeholder="Automático"
-                            value={value.derivative.replacementCostOverride}
-                            onChange={(e) =>
-                              patch({
-                                derivative: {
-                                  ...value.derivative,
-                                  replacementCostOverride: e.target.value,
-                                },
-                              })
-                            }
-                            className="h-7 font-mono text-xs tabular-nums"
-                          />
-                        </div>
+                {derivPreview && (
+                  <>
+                    <KvRow label="REC / RC (M1)">
+                      <span className={DERIVED_VALUE_CLS}>
+                        {formatAccountingCurrency(
+                          derivPreview.rc,
+                          value.currency
+                        )}
+                      </span>
+                    </KvRow>
+                    <KvRow label="Add-On SA-CCR (M1)">
+                      <span className={DERIVED_VALUE_CLS}>
+                        {formatAccountingCurrency(
+                          derivPreview.addOn,
+                          value.currency
+                        )}
+                      </span>
+                    </KvRow>
+                    <KvRow label="EAD SA-CCR (M1)">
+                      <span className={DERIVED_VALUE_CLS}>
+                        {formatAccountingCurrency(
+                          derivPreview.ead,
+                          value.currency
+                        )}
+                      </span>
+                    </KvRow>
+                  </>
+                )}
+              </section>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
-                        <div className="space-y-1">
-                          <Label
-                            htmlFor="notional-override-input"
-                            className="text-[11px] text-muted-foreground"
-                          >
-                            Notional (opcional)
-                          </Label>
-                          <Input
-                            id="notional-override-input"
-                            type="number"
-                            min={0}
-                            step="100000"
-                            placeholder="Saldo Devedor"
-                            value={value.derivative.notionalOverride}
-                            onChange={(e) =>
-                              patch({
-                                derivative: {
-                                  ...value.derivative,
-                                  notionalOverride: e.target.value,
-                                },
-                              })
-                            }
-                            className="h-7 font-mono text-xs tabular-nums"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </TabsContent>
+      {/* ─────────────────────────────────────────────────────────────────── */}
+      {/* RODAPÉ FIXO DA ETAPA 1 (RESUMO DOS DADOS + CTA CALCULAR — SEM KPIS) */}
+      {/* ─────────────────────────────────────────────────────────────────── */}
+      <div className="sticky bottom-3 z-20">
+        <Card className="border-border/80 bg-background/95 shadow-lg backdrop-blur-md">
+          <CardContent className="flex flex-col items-start justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center">
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Resumo da Operação
+              </div>
+              <p className="truncate text-xs font-medium tabular-nums text-foreground sm:text-sm">
+                <span>{value.segment}</span>
+                <span className="mx-1.5 text-muted-foreground">·</span>
+                <span>{value.product}</span>
+                <span className="mx-1.5 text-muted-foreground">·</span>
+                <span className="font-mono">
+                  {formatAccountingCurrency(value.principal, value.currency)}
+                </span>
+                <span className="mx-1.5 text-muted-foreground">·</span>
+                <span className="font-mono">
+                  {value.termMonths}m {value.amortization}
+                </span>
+                <span className="mx-1.5 text-muted-foreground">·</span>
+                <span className="font-mono">Spread {spreadFormatted}</span>
+              </p>
             </div>
-          </ScrollArea>
-        </Tabs>
-      </CardContent>
-    </Card>
+
+            <Button
+              type="button"
+              size="default"
+              onClick={onCalculate}
+              className="w-full shrink-0 gap-2 font-semibold sm:w-auto"
+            >
+              Calcular Rentabilidade
+              <ArrowRight className="size-4" />
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }

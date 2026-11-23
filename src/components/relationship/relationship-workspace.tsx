@@ -7,11 +7,13 @@ import {
   ArrowRightLeft,
   ArrowUpRight,
   Building2,
+  CheckCircle2,
   GitCompareArrows,
   Minus,
   RotateCcw,
   Sparkles,
   Users,
+  X,
 } from 'lucide-react';
 import {
   Bar,
@@ -44,6 +46,8 @@ import {
   getRorwaSemaphore,
   type SemaphoreStatus,
 } from '@/components/simulator/types';
+import { consumeStagedRelationshipOperation } from '@/components/simulator/operation-bridge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -294,6 +298,35 @@ export function RelationshipWorkspace() {
       ...CLIENT_PRESETS[0].suggestedNewOp,
     })
   );
+  const [importedOpName, setImportedOpName] = React.useState<string | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const staged = consumeStagedRelationshipOperation();
+      if (!staged) return;
+      setNewOpForm({
+        segment: staged.segment,
+        rating: staged.rating,
+        product: staged.product,
+        principal: staged.principal,
+        termMonths: staged.termMonths,
+        spreadAnnualPct: staged.spreadAnnualPct,
+        amortization:
+          staged.amortization === 'Irregular' ? 'Bullet' : staged.amortization,
+        isLargeCorporate: staged.isLargeCorporate,
+      });
+      setImportedOpName(
+        staged.operationName?.trim() || `${staged.segment} · ${staged.product}`
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // 1. Entrada normalizada da Carteira Atual (12 meses) para calculatePortfolioReturns
   const currentPortfolioInput = React.useMemo<PortfolioOperationSummaryInput>(() => {
@@ -444,6 +477,34 @@ export function RelationshipWorkspace() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
+      {importedOpName && (
+        <Alert className="items-center border-emerald-500/40 bg-emerald-500/8 py-2.5 text-emerald-800 dark:text-emerald-300">
+          <CheckCircle2 className="size-4" />
+          <div className="col-start-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <AlertTitle className="text-xs font-semibold">
+                Operação importada do Simulador carregada como Nova Operação
+              </AlertTitle>
+              <AlertDescription className="font-numeric text-xs text-current/85 tabular-nums">
+                &ldquo;{importedOpName}&rdquo; preenchida automaticamente ·
+                Impacto marginal imediato: {formatDeltaBps(deltaRorwa)} em RoRWA
+                ({formatDeltaBps(deltaRoae)} em ROAE).
+              </AlertDescription>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setImportedOpName(null)}
+              className="h-7 shrink-0 whitespace-nowrap text-xs text-foreground"
+            >
+              <X className="size-3.5" />
+              Dispensar
+            </Button>
+          </div>
+        </Alert>
+      )}
+
       {/* Cabeçalho Institucional + Seletor de Cliente Preset */}
       <section className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
         <div className="space-y-1">

@@ -72,6 +72,32 @@ const ANNUAL_DRE_CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
+const ANNUAL_DRE_LEGEND_ORDER = ['mob', 'bai', 'bdi', 'economicProfit'] as const;
+const EVOLUTION_LEGEND_ORDER = ['beginningBalance', 'rwaTotal', 'regCapital'] as const;
+
+function OrderedChartLegendContent({
+  itemOrder,
+  payload,
+  ...props
+}: React.ComponentProps<typeof ChartLegendContent> & {
+  itemOrder: readonly string[];
+}) {
+  const sortedPayload = React.useMemo(() => {
+    if (!payload?.length) return payload;
+    const rank = (key: string) => {
+      const idx = itemOrder.indexOf(key);
+      return idx === -1 ? itemOrder.length : idx;
+    };
+    return [...payload].sort((a, b) => {
+      const keyA = String(a.dataKey ?? a.value ?? '');
+      const keyB = String(b.dataKey ?? b.value ?? '');
+      return rank(keyA) - rank(keyB);
+    });
+  }, [itemOrder, payload]);
+
+  return <ChartLegendContent payload={sortedPayload} {...props} />;
+}
+
 function renderCurrencyTooltipRow(
   value: unknown,
   name: unknown,
@@ -143,7 +169,7 @@ export function SimulatorChartsView({ result }: SimulatorChartsViewProps) {
   const capGradId = `${gradientPrefix}-cap`;
 
   return (
-    <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       {/* Gráfico 1: Evolução Mensal */}
       <Card>
         <CardHeader className="pb-2">
@@ -247,7 +273,9 @@ export function SimulatorChartsView({ result }: SimulatorChartsViewProps) {
                   />
                 }
               />
-              <ChartLegend content={<ChartLegendContent />} />
+              <ChartLegend
+                content={<OrderedChartLegendContent itemOrder={EVOLUTION_LEGEND_ORDER} />}
+              />
               <Area
                 type="monotone"
                 dataKey="beginningBalance"
@@ -336,7 +364,9 @@ export function SimulatorChartsView({ result }: SimulatorChartsViewProps) {
                   />
                 }
               />
-              <ChartLegend content={<ChartLegendContent />} />
+              <ChartLegend
+                content={<OrderedChartLegendContent itemOrder={ANNUAL_DRE_LEGEND_ORDER} />}
+              />
               <Bar
                 dataKey="mob"
                 fill="var(--color-mob)"
